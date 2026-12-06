@@ -8,36 +8,36 @@ async function openGame(page) {
 }
 
 async function answerCurrentQuestionCorrectly(page) {
-  const current = await page.evaluate(() => {
-    return window.questions[currentQuestionIndex].correct;
+  const correctOptionIndex = await page.evaluate(() => {
+    const correct = window.questions[currentQuestionIndex].correct;
+    return Array.from(document.querySelectorAll('.option-btn')).findIndex((button) =>
+      button.textContent.replace(/^\d+\.\s*/, '') === correct
+    );
   });
 
-  const button = page.locator('.option-btn').filter({ hasText: current }).first();
-  await button.click();
+  await page.locator('.option-btn').nth(correctOptionIndex).click();
   await expect(page.locator('#check-action')).toHaveText('CONTINUE');
   await page.locator('#check-action').click();
 }
 
-test('game opens and the stage 1 playground is fixed and inspectable', async ({ page }) => {
+test('game opens and exposes the stage 1 question pool', async ({ page }) => {
   await openGame(page);
 
   const firstQuestion = await page.evaluate(() => ({
     currentTier: window.currentTier,
     questionsLength: window.questions.length,
-    firstPrompt: window.questions[0].prompt,
-    firstCorrect: window.questions[0].correct,
-    firstOptions: window.questions[0].options
+    helloQuestion: window.questions.find((question) => question.target === 'Hello')
   }));
 
   expect(firstQuestion.currentTier).toBe(1);
   expect(firstQuestion.questionsLength).toBeGreaterThan(0);
-  expect(firstQuestion.firstPrompt).toBe("Select the correct spelling for 'Hello':");
-  expect(firstQuestion.firstCorrect).toBe('Sveiki');
-  expect(firstQuestion.firstOptions[0]).toBe('Sveķi');
-  expect(firstQuestion.firstOptions[1]).toBe('Sveiki');
+  expect(firstQuestion.helloQuestion.prompt).toBe("Select the correct spelling for 'Hello':");
+  expect(firstQuestion.helloQuestion.correct).toBe('Sveiki');
+  expect(firstQuestion.helloQuestion.options[0]).toBe('Sveķi');
+  expect(firstQuestion.helloQuestion.options[1]).toBe('Sveiki');
 });
 
-test('player can complete the preset stage 1 playground and buy a yellow heart', async ({ page }) => {
+test('player can build a streak and buy a yellow heart', async ({ page }) => {
   await openGame(page);
 
   for (let i = 0; i < 3; i++) {
@@ -63,12 +63,12 @@ test('yellow heart hint removes one wrong option', async ({ page }) => {
   await expect(page.locator('#hint-action')).toBeEnabled();
 
   const wrongOptions = await page.evaluate(() => {
-    const q = window.questions[window.currentQuestionIndex];
+    const q = window.questions[currentQuestionIndex];
     return q.options.filter((option) => option !== q.correct);
   });
 
   const beforeDisabledCount = await page.locator('.option-btn:disabled').count();
-  await page.locator('#hint-action').click();
+  await page.keyboard.press('h');
 
   const disabledText = await page.locator('.option-btn:disabled').evaluateAll((buttons) =>
     buttons.map((button) => button.textContent.replace(/^\d+\.\s*/, ''))
@@ -77,6 +77,58 @@ test('yellow heart hint removes one wrong option', async ({ page }) => {
   expect(beforeDisabledCount).toBe(0);
   expect(disabledText.some((text) => wrongOptions.includes(text))).toBeTruthy();
   await expect(page.locator('#feedback')).toContainText('Hint used: one wrong option removed.');
+});
+
+test('number shortcuts select answers and show distinct correct and incorrect states', async ({ page }) => {
+  await openGame(page);
+
+  const wrongOptionNumber = await page.evaluate(() => {
+    const question = window.questions[currentQuestionIndex];
+    const buttons = Array.from(document.querySelectorAll('.option-btn'));
+    return buttons.findIndex((button) =>
+      button.textContent.replace(/^\d+\.\s*/, '') !== question.correct
+    ) + 1;
+  });
+
+  await page.keyboard.press(String(wrongOptionNumber));
+  await expect(page.locator('#check-action')).toHaveText('CONTINUE');
+  await expect(page.locator('.option-btn.is-correct')).toHaveCount(1);
+  await expect(page.locator('.option-btn.is-wrong')).toHaveCount(1);
+});
+
+test('Enter dismisses the level-up modal and tier 3 completion shows victory', async ({ page }) => {
+  await openGame(page);
+
+  await page.evaluate(() => {
+    questions = [questions[currentQuestionIndex]];
+    window.questions = questions;
+    currentQuestionIndex = 0;
+  });
+
+  await answerCurrentQuestionCorrectly(page);
+  await expect(page.locator('#level-modal')).toHaveClass(/visible/);
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#level-modal')).not.toHaveClass(/visible/);
+  await expect(page.locator('#game-screen')).toHaveClass(/active/);
+
+  await page.evaluate(() => {
+    currentTier = 3;
+    window.currentTier = currentTier;
+    questions = [{ prompt: 'Test prompt', target: 'Test', correct: 'Pareizi', options: ['Pareizi', 'Nepareizi'] }];
+    window.questions = questions;
+    currentQuestionIndex = 0;
+    loadQuestion();
+  });
+
+  const correctOptionIndex = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('.option-btn')).findIndex((button) =>
+      button.textContent.replace(/^\d+\.\s*/, '') === 'Pareizi'
+    )
+  );
+  await page.locator('.option-btn').nth(correctOptionIndex).click();
+  await page.locator('#check-action').click();
+  await expect(page.locator('#victory-screen')).toHaveClass(/active/);
+  await expect(page.locator('#review-screen')).not.toHaveClass(/active/);
 });
 
 test('black heart cracks into a white heart and the white heart is destroyed on the next wrong answer', async ({ page }) => {
@@ -90,12 +142,14 @@ test('black heart cracks into a white heart and the white heart is destroyed on 
   await page.getByRole('button', { name: 'Buy 🖤 (Costs 10 🔥)' }).click();
   await expect(page.locator('#hearts-display')).toContainText('🖤');
 
-  const wrongAnswer = await page.evaluate(() => {
-    const q = window.questions[window.currentQuestionIndex];
-    return q.options.find((option) => option !== q.correct);
+  const wrongOptionIndex = await page.evaluate(() => {
+    const q = window.questions[currentQuestionIndex];
+    return Array.from(document.querySelectorAll('.option-btn')).findIndex((button) =>
+      button.textContent.replace(/^\d+\.\s*/, '') !== q.correct
+    );
   });
 
-  await page.locator('.option-btn').filter({ hasText: wrongAnswer }).first().click();
+  await page.locator('.option-btn').nth(wrongOptionIndex).click();
 
   await expect(page.locator('#feedback')).toContainText('Black Heart cracked into a White Heart.');
   await expect(page.locator('#hearts-display')).toContainText('🤍');
@@ -103,12 +157,14 @@ test('black heart cracks into a white heart and the white heart is destroyed on 
 
   await page.locator('#check-action').click();
 
-  const nextWrongAnswer = await page.evaluate(() => {
-    const q = window.questions[window.currentQuestionIndex];
-    return q.options.find((option) => option !== q.correct);
+  const nextWrongOptionIndex = await page.evaluate(() => {
+    const q = window.questions[currentQuestionIndex];
+    return Array.from(document.querySelectorAll('.option-btn')).findIndex((button) =>
+      button.textContent.replace(/^\d+\.\s*/, '') !== q.correct
+    );
   });
 
-  await page.locator('.option-btn').filter({ hasText: nextWrongAnswer }).first().click();
+  await page.locator('.option-btn').nth(nextWrongOptionIndex).click();
   await expect(page.locator('#feedback')).toContainText('White Heart destroyed.');
   await expect(page.locator('#hearts-display')).not.toContainText('🤍');
 });

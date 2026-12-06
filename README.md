@@ -15,11 +15,11 @@ A polished, browser-based Latvian language learning game built with a roguelite 
 
 ## 🛠️ Automation & Testing Suite (Playwright)
 
-To guarantee software stability and code quality, a robust end-to-end test framework was established. By decoupling the randomized production gameplay into a controlled, deterministic "Stage 1 Playground", the framework reliably tests complex conditional states.
+To guarantee software stability and code quality, a robust end-to-end test framework was established. The tests inspect the active, shuffled question pool and select answers by exact option text, so gameplay remains randomized while streak and shop behavior can be tested reliably.
 
 ### Key Automated Test Scenarios Validated:
 1. **Core Navigation:** Validates live application deployment, landing screen renders, and state changes upon `DESCEND`.
-2. **Streak Mechanics:** Simulates full deterministic question loops to ensure correct strike tracking logic.
+2. **Streak Mechanics:** Answers questions from the active tier to ensure correct streak tracking.
 3. **Shop Validation:** Asserts visual triggers, state transitions, and validation behavior for purchasing gold and black hearts.
 4. **Cross-Browser Verification:** Fully tested and running smoothly across multiple separate browser threads (**Chromium**, **Firefox**, and **WebKit**).
 

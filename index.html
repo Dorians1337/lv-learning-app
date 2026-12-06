@@ -192,14 +192,29 @@
             width: 100%;
             padding: 9px 10px;
             border-radius: 10px;
-            border: 1px solid rgba(201, 169, 107, 0.35);
-            background: linear-gradient(180deg, #d6c289, #b7924e);
-            color: #1b1a16;
+            border: 1px solid rgba(240, 214, 146, 0.72);
+            background: linear-gradient(180deg, #394950, #26343a);
+            color: #f7f4ec;
             font-weight: 700;
             font-size: 13px;
             cursor: pointer;
             transition: transform 0.15s ease, opacity 0.2s ease, box-shadow 0.15s ease;
             box-shadow: 0 6px 10px rgba(0,0,0,0.16);
+        }
+        .shop-heart-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 24px;
+            min-height: 24px;
+            margin: 0 2px;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 999px;
+            background: #1b282e;
+            font-size: 17px;
+            line-height: 1;
+            vertical-align: middle;
+            filter: drop-shadow(0 1px 2px rgba(0,0,0,0.6));
         }
         .shop-btn + .shop-btn {
             margin-top: 8px;
@@ -208,6 +223,11 @@
             background: linear-gradient(180deg, #4f4f53, #2a2a2d);
             color: #f0f4f8;
             border-color: rgba(255,255,255,0.14);
+        }
+        .shop-btn.black .shop-heart-icon {
+            background: #f0f4f8;
+            border-color: #fff;
+            filter: drop-shadow(0 1px 2px rgba(0,0,0,0.9));
         }
         .shop-btn:hover:not(:disabled) {
             transform: translateY(-1px);
@@ -310,6 +330,18 @@
             border: 2px solid rgba(255, 214, 120, 0.9);
             box-shadow: 0 0 0 2px rgba(255, 214, 120, 0.28), 0 0 18px rgba(255, 214, 120, 0.22), 0 8px 18px rgba(0,0,0,0.18);
             color: #fff9ef;
+        }
+        .option-btn.is-correct {
+            background: linear-gradient(180deg, #315f42, #244833);
+            border: 2px solid #78c98c;
+            box-shadow: 0 0 0 2px rgba(120, 201, 140, 0.2), 0 8px 18px rgba(0,0,0,0.18);
+            color: #f3fff5;
+        }
+        .option-btn.is-wrong {
+            background: linear-gradient(180deg, #713b3a, #542d2d);
+            border: 2px solid #e47b73;
+            box-shadow: 0 0 0 2px rgba(228, 123, 115, 0.2), 0 8px 18px rgba(0,0,0,0.18);
+            color: #fff5f4;
         }
         .footer {
             width: 100%;
@@ -544,7 +576,7 @@
 </div>
 
 <!-- GAME SCREEN -->
-<div id="game-screen" class="container screen active">
+<div id="game-screen" class="container screen">
     <div class="header-status">
         <div class="hearts" id="hearts-display">❤️❤️❤️</div>
         <div class="status-right">
@@ -552,8 +584,8 @@
             <button class="sound-toggle" id="sound-toggle" aria-label="Toggle sound">🔊</button>
             <div class="streak-shop">
                 <div class="shop-label">Streak Shop</div>
-                <button class="shop-btn" id="shop-btn" onclick="buyGoldHeart()">Buy 💛 (Costs 3 🔥)</button>
-                <button class="shop-btn black" id="black-shop-btn" onclick="buyBlackHeart()">Buy 🖤 (Costs 10 🔥)</button>
+                <button class="shop-btn" id="shop-btn" onclick="buyGoldHeart()" aria-label="Buy 💛 (Costs 3 🔥)">Buy <span class="shop-heart-icon">💛</span> (Costs 3 🔥)</button>
+                <button class="shop-btn black" id="black-shop-btn" onclick="buyBlackHeart()" aria-label="Buy 🖤 (Costs 10 🔥)">Buy <span class="shop-heart-icon">🖤</span> (Costs 10 🔥)</button>
             </div>
         </div>
     </div>
@@ -619,32 +651,32 @@
     // Tiered question pools: easy questions first, then progressively harder grammar and phrase work.
     const tieredQuestions = {
         1: [
-            { prompt: "Select the correct spelling for 'Hello':", target: "Hello", correct: "Sveiki", options: ["Sveķi", "Sveiki", "Sveikī", "Sveika"] },
+            { prompt: "Select the correct spelling for 'Hello':", target: "Hello", correct: "Sveiki", options: ["Sveķi", "Sveiki", "Sveikī", "Sveikii"] },
             { prompt: "Select the correct spelling for 'Thank you':", target: "Thank you", correct: "Paldies", options: ["Paldis", "Paldies", "Paldīs", "Paldie"] },
             { prompt: "Select the correct spelling for 'Please':", target: "Please", correct: "Lūdzu", options: ["Lūdzu", "Ludzu", "Lūdzo", "Lutsu"] },
             { prompt: "Select the correct spelling for 'I love you':", target: "I love you", correct: "Es tevi mīlu", options: ["Es tevi milu", "Es tavi mīlu", "Es tevi mīlu", "Es tevi mīlēju"] },
-            { prompt: "Select the correct spelling for 'How are you?':", target: "How are you?", correct: "Kā tev iet?", options: ["Ka tev iet?", "Kā tev iet?", "Kā tēv iet?", "Kā jums iet?"] },
+            { prompt: "Select the correct spelling for 'How are you?':", target: "How are you?", correct: "Kā tev iet?", options: ["Ka tev iet?", "Kā tev iet?", "Kā tēv iet?", "Kā tev ieti?"] },
             { prompt: "Select the correct spelling for 'Good afternoon / Good day':", target: "Good afternoon", correct: "Labdien", options: ["Labdien", "Labdienā", "Labdienu", "Labdienī"] },
             { prompt: "Select the correct spelling for 'Good evening':", target: "Good evening", correct: "Labvakar", options: ["Labvakar", "Labvakars", "Labvakarā", "Labvakaru"] },
-            { prompt: "Select the correct spelling for 'Good night':", target: "Good night", correct: "Arlabunakti", options: ["Arlabnakt", "Jauku blusu nakti", "Arlabunakti", "Labu nakti"] },
+            { prompt: "Select the correct spelling for 'Good night':", target: "Good night", correct: "Arlabunakti", options: ["Arlabnakt", "Jauku blusu nakti", "Arlabunakti", "Labū nakti"] },
             { prompt: "Select the correct spelling for 'Nice to meet you':", target: "Nice to meet you", correct: "Prieks iepazīties", options: ["Prieks iepazīties", "Prieks iepazities", "Prieks iepazīšanās", "Priecīga iepazīties"] },
             { prompt: "Select the correct spelling for 'Yes':", target: "Yes", correct: "Jā", options: ["Ja", "Jā", "Ne", "Nē"] },
             { prompt: "Select the correct spelling for 'No':", target: "No", correct: "Nē", options: ["Ne", "Nē", "Ja", "Jā"] },
             { prompt: "Select the correct spelling for 'Help!':", target: "Help!", correct: "Palīgā!", options: ["Paliga!", "Palīgā!", "Palīga!", "Atdzīvināt!"] },
-            { prompt: "Select the correct spelling for 'Cheers! / To your health!':", target: "Cheers!", correct: "Priekā!", options: ["Prieka!", "Priekā!", "Priekāā", "Uz veselību!"] },
+            { prompt: "Select the correct spelling for 'Cheers! / To your health!':", target: "Cheers!", correct: "Priekā!", options: ["Prieka!", "Priekā!", "Priekāā", "Priekāa!"] },
             { prompt: "Select the correct spelling for 'See you later':", target: "See you later", correct: "Tiekamies vēlāk", options: ["Tiekamies velak", "Tiekamies vēlāk", "Tiekamies vēlak", "Uz redzēšanos"] },
-            { prompt: "Select the correct spelling for 'One':", target: "One", correct: "Viens", options: ["Viens", "Vienš", "Vienss", "Viena"] },
-            { prompt: "Select the correct spelling for 'Two':", target: "Two", correct: "Divi", options: ["Divi", "Divī", "Divis", "Divas"] },
+            { prompt: "Select the correct spelling for 'One':", target: "One", correct: "Viens", options: ["Viens", "Vienš", "Vienss", "Vienns"] },
+            { prompt: "Select the correct spelling for 'Two':", target: "Two", correct: "Divi", options: ["Divi", "Divī", "Divis", "Divii"] },
             { prompt: "Select the correct spelling for 'Three':", target: "Three", correct: "Trīs", options: ["Tris", "Trīs", "Trīss", "Trīs!"] },
-            { prompt: "Select the correct spelling for 'Four':", target: "Four", correct: "Četri", options: ["Cetri", "Četri", "Četrī", "Četras"] },
-            { prompt: "Select the correct spelling for 'Five':", target: "Five", correct: "Pieci", options: ["Pieci", "Piecī", "Piecis", "Piecas"] },
+            { prompt: "Select the correct spelling for 'Four':", target: "Four", correct: "Četri", options: ["Cetri", "Četri", "Četrī", "Četrii"] },
+            { prompt: "Select the correct spelling for 'Five':", target: "Five", correct: "Pieci", options: ["Pieci", "Piecī", "Piecis", "Piecii"] },
             { prompt: "Select the correct spelling for 'Ten':", target: "Ten", correct: "Desmit", options: ["Desmit", "Desmīt", "Desmitt", "Desmiti"] },
-            { prompt: "Select the correct spelling for 'Red':", target: "Red", correct: "Sarkans", options: ["Sarkans", "Sarkāns", "Sarkanss", "Sarkana"] },
-            { prompt: "Select the correct spelling for 'Blue':", target: "Blue", correct: "Zils", options: ["Zils", "Zīls", "Zilss", "Zila"] },
-            { prompt: "Select the correct spelling for 'Green':", target: "Green", correct: "Zaļš", options: ["Zals", "Zaļš", "Zaļšš", "Zaļa"] },
-            { prompt: "Select the correct spelling for 'Yellow':", target: "Yellow", correct: "Dzeltens", options: ["Dzeltens", "Dzeltenš", "Dzeltēns", "Dzeltena"] },
-            { prompt: "Select the correct spelling for 'Black':", target: "Black", correct: "Melns", options: ["Melns", "Melņs", "Melnš", "Melna"] },
-            { prompt: "Select the correct spelling for 'White':", target: "White", correct: "Balts", options: ["Balts", "Baltš", "Baltts", "Balta"] },
+            { prompt: "Select the correct spelling for 'Red':", target: "Red", correct: "Sarkans", options: ["Sarkans", "Sarkāns", "Sarkanss", "Sarkanna"] },
+            { prompt: "Select the correct spelling for 'Blue':", target: "Blue", correct: "Zils", options: ["Zils", "Zīls", "Zilss", "Zilla"] },
+            { prompt: "Select the correct spelling for 'Green':", target: "Green", correct: "Zaļš", options: ["Zals", "Zaļš", "Zaļšš", "Zaļē"] },
+            { prompt: "Select the correct spelling for 'Yellow':", target: "Yellow", correct: "Dzeltens", options: ["Dzeltens", "Dzeltenš", "Dzeltēns", "Dzeltenna"] },
+            { prompt: "Select the correct spelling for 'Black':", target: "Black", correct: "Melns", options: ["Melns", "Melņs", "Melnš", "Melnn"] },
+            { prompt: "Select the correct spelling for 'White':", target: "White", correct: "Balts", options: ["Balts", "Baltš", "Baltts", "Baltt"] },
             { prompt: "Select the correct spelling for 'Mother':", target: "Mother", correct: "Māte", options: ["Mate", "Māte", "Mātē", "Mātes"] },
             { prompt: "Select the correct spelling for 'Father':", target: "Father", correct: "Tēvs", options: ["Tevs", "Tēvs", "Tēvš", "Tēva"] },
             { prompt: "Select the correct spelling for 'Brother':", target: "Brother", correct: "Brālis", options: ["Bralis", "Brālis", "Brālīs", "Brāļa"] },
@@ -686,7 +718,7 @@
             { prompt: "Select the correct spelling for 'Cat':", target: "Cat", correct: "Kaķis", options: ["Kakis", "Kaķis", "Kaķīs", "Kaķa"] },
             { prompt: "Select the correct spelling for 'Bird':", target: "Bird", correct: "Putns", options: ["Putns", "Putņs", "Pūtns", "Putna"] },
             { prompt: "Select the correct spelling for 'Horse':", target: "Horse", correct: "Zirgs", options: ["Zirgs", "Zirgš", "Zīrgs", "Zirga"] },
-            { prompt: "Select the correct spelling for 'Cow':", target: "Cow", correct: "Govs", options: ["Govs", "Govš", "Gōvs", "Govs"] },
+            { prompt: "Select the correct spelling for 'Cow':", target: "Cow", correct: "Govs", options: ["Govs", "Govš", "Gōvs", "Gova"] },
             { prompt: "Select the correct spelling for 'Mouse':", target: "Mouse", correct: "Pele", options: ["Pele", "Pelē", "Pelee", "Peles"] },
             { prompt: "Select the correct spelling for 'Rabbit':", target: "Rabbit", correct: "Trusis", options: ["Trusis", "Trusīs", "Trūsis", "Truša"] },
             { prompt: "Select the correct spelling for 'Head':", target: "Head", correct: "Galva", options: ["Galva", "Galvā", "Galvu", "Galvas"] },
@@ -711,7 +743,7 @@
             { prompt: "Select the correct spelling for 'Airport':", target: "Airport", correct: "Lidosta", options: ["Lidosta", "Lidostā", "Lidostu", "Lidostas"] },
             { prompt: "Select the correct spelling for 'Ticket':", target: "Ticket", correct: "Biļete", options: ["Bilete", "Biļete", "Biļetē", "Biļeti"] },
             { prompt: "Select the correct spelling for 'Station':", target: "Station", correct: "Stacija", options: ["Stacija", "Stacijā", "Staciju", "Stacijas"] },
-            { prompt: "Select the correct spelling for 'Teacher':", target: "Teacher", correct: "Skolotājs", options: ["Skolotajs", "Skolotājs", "Skolotājš", "Skolotāja"] },
+            { prompt: "Select the correct masculine form for 'Teacher':", target: "Teacher", correct: "Skolotājs", options: ["Skolotajs", "Skolotājs", "Skolotājš", "Skolotāja"] },
             { prompt: "Select the correct spelling for 'Doctor':", target: "Doctor", correct: "Ārsts", options: ["Arsts", "Ārsts", "Ārstš", "Ārsta"] },
             { prompt: "Select the correct spelling for 'Student':", target: "Student", correct: "Students", options: ["Students", "Studentš", "Stūdents", "Studenta"] },
             { prompt: "Select the correct spelling for 'Tree':", target: "Tree", correct: "Koks", options: ["Koks", "Kokš", "Kōks", "Koka"] },
@@ -720,7 +752,7 @@
             { prompt: "Select the correct spelling for 'Sea':", target: "Sea", correct: "Jūra", options: ["Jura", "Jūra", "Jūrā", "Jūru"] },
             { prompt: "Select the correct spelling for 'Mountain':", target: "Mountain", correct: "Kalns", options: ["Kalns", "Kalņs", "Kālns", "Kalna"] },
             { prompt: "Select the correct spelling for 'Sky':", target: "Sky", correct: "Debesis", options: ["Debesis", "Debesīs", "Debess", "Debesīm"] },
-            { prompt: "Fill in the blank: 'The dog is big'", target: "Suns ir ___.", correct: "liels", options: ["liels", "liela", "lieli", "lielais"] },
+            { prompt: "Fill in the blank: 'The male dog is big'", target: "Suns ir ___.", correct: "liels", options: ["liels", "liela", "lieli", "lielais"] },
             { prompt: "Fill in the blank: 'I see a cat'", target: "Es redzu ___.", correct: "kaķi", options: ["kaķis", "kaķi", "kaķa", "kaķim"] },
             { prompt: "Fill in the blank: 'We are in the forest'", target: "Mēs esam ___.", correct: "mežā", options: ["mežs", "mežā", "mežu", "mežam"] },
             { prompt: "Fill in the blank: 'It is cold today'", target: "Šodien ir ___.", correct: "auksts", options: ["auksts", "auksta", "auksti", "aukstais"] },
@@ -744,7 +776,7 @@
             { prompt: "Select the correct spelling for 'Potato':", target: "Potato", correct: "Kartupelis", options: ["Kartupelis", "Kartupēlis", "Kartupelīs", "Kartupeļa"] },
             { prompt: "Select the correct spelling for 'Banana':", target: "Banana", correct: "Banāns", options: ["Banans", "Banāns", "Banānš", "Banāna"] },
             { prompt: "Select the correct form: 'beautiful house' (feminine)", target: "___ māja.", correct: "Skaista", options: ["Skaists", "Skaista", "Skaisti", "Skaisto"] },
-            { prompt: "Select the correct form: 'big city'", target: "___ pilsēta.", correct: "Liela", options: ["Liels", "Liela", "Lieli", "Lielo"] },
+            { prompt: "Select the correct form: 'big city' (feminine)", target: "___ pilsēta.", correct: "Liela", options: ["Liels", "Liela", "Lieli", "Lielo"] },
             { prompt: "Select the correct plural: 'good friends'", target: "Labi ___.", correct: "draugi", options: ["draugs", "draugi", "draugu", "draugiem"] },
             { prompt: "Select the correct form: 'cold water'", target: "___ ūdens.", correct: "Auksts", options: ["Auksts", "Auksta", "Auksti", "Aukstais"] },
             { prompt: "Select the correct form: 'hot tea'", target: "___ tēja.", correct: "Karsta", options: ["Karsts", "Karsta", "Auksta", "Karstā"] },
@@ -753,11 +785,11 @@
             { prompt: "Fill in the blank: 'I like Latvian food'", target: "Man patīk latviešu ___.", correct: "ēdiens", options: ["ēdiens", "ēdienu", "ēdiena", "ēdienam"] },
             { prompt: "Fill in the blank: 'We are learning Latvian'", target: "Mēs mācāmies ___.", correct: "latviešu valodu", options: ["latviešu valoda", "latviešu valodu", "latviešu valodā", "latviešu valodas"] },
             { prompt: "Fill in the blank: 'It is raining today'", target: "Šodien ___.", correct: "līst", options: ["līst", "līstēs", "līstēja", "lija"] },
-            { prompt: "Select the correct spelling for 'Happy':", target: "Happy", correct: "Laimes", options: ["Laimes", "Laīmēs", "Laime", "Laimīgs"] },
-            { prompt: "Select the correct spelling for 'I am happy':", target: "I am happy", correct: "Es esmu laimīgs", options: ["Es esmu laimigs", "Es esmu laimīgs", "Es esmu laimīgš", "Es esmu laimīga"] },
-            { prompt: "Select the correct spelling for 'Sad':", target: "Sad", correct: "Skumjš", options: ["Skumjs", "Skumjš", "Skūmjš", "Skumja"] },
-            { prompt: "Select the correct spelling for 'Angry':", target: "Angry", correct: "Dusmīgs", options: ["Dusmigs", "Dusmīgs", "Dusmīgš", "Dusmīga"] },
-            { prompt: "Select the correct spelling for 'Tired':", target: "Tired", correct: "Noguris", options: ["Noguris", "Nogurīs", "Noguriš", "Nogurusi"] },
+            { prompt: "Select the correct masculine form for 'Happy':", target: "Happy", correct: "Laimīgs", options: ["Laimes", "Laimīgs", "Laimigš", "Laimig"] },
+            { prompt: "Select the correct masculine form for 'I am happy':", target: "I am happy", correct: "Es esmu laimīgs", options: ["Es esmu laimigs", "Es esmu laimīgs", "Es esmu laimīgš", "Es esmu laimig"] },
+            { prompt: "Select the correct masculine form for 'Sad':", target: "Sad", correct: "Skumjš", options: ["Skumjs", "Skumjš", "Skūmjš", "Skumjš"] },
+            { prompt: "Select the correct masculine form for 'Angry':", target: "Angry", correct: "Dusmīgs", options: ["Dusmigs", "Dusmīgs", "Dusmīgš", "Dusmīg"] },
+            { prompt: "Select the correct masculine form for 'Tired':", target: "Tired", correct: "Noguris", options: ["Noguris", "Nogurīs", "Noguriš", "Nogurisš"] },
             { prompt: "Select the correct spelling for 'I am scared':", target: "I am scared", correct: "Es baidos", options: ["Es baidos", "Es baidōs", "Es baidos!", "Es baidījos"] },
             { prompt: "Select the correct spelling for 'Dress':", target: "Dress", correct: "Kleita", options: ["Kleita", "Kleitā", "Kleitu", "Kleitas"] },
             { prompt: "Select the correct spelling for 'Socks':", target: "Socks", correct: "Zeķes", options: ["Zekes", "Zeķes", "Zeķēs", "Zeķēm"] },
@@ -767,19 +799,19 @@
             { prompt: "Select the correct spelling for 'I would like...':", target: "I would like...", correct: "Es gribētu...", options: ["Es gribētu...", "Es gribu...", "Es gribēšu...", "Es gribēju..."] },
             { prompt: "Select the correct spelling for 'Where is the station?':", target: "Where is the station?", correct: "Kur ir stacija?", options: ["Kur ir stacija?", "Kur ir stacijā?", "Kur ir staciju?", "Kur lokācija stacijai?"] },
             { prompt: "Select the correct spelling for 'I need help':", target: "I need help", correct: "Man vajag palīdzību", options: ["Man vajag palidzibu", "Man vajag palīdzību", "Man vajag palīgu", "Man nevajag palīdzību"] },
-            { prompt: "Select the correct spelling for 'Open / Closed':", target: "Open", correct: "Atvērts", options: ["Atverts", "Atvērts", "Atvērtš", "Atvērta"] },
-            { prompt: "Select the correct spelling for 'Closed':", target: "Closed", correct: "Slēgts", options: ["Slegts", "Slēgts", "Slēgtš", "Slēgta"] },
+            { prompt: "Select the correct masculine form for 'Open':", target: "Open", correct: "Atvērts", options: ["Atverts", "Atvērts", "Atvērtš", "Atvērtt"] },
+            { prompt: "Select the correct masculine form for 'Closed':", target: "Closed", correct: "Slēgts", options: ["Slegts", "Slēgts", "Slēgtš", "Slēgtt"] },
             { prompt: "Select the correct spelling for 'Left':", target: "Left", correct: "Pa kreisi", options: ["Pa kreisi", "Pa kreisī", "Pa kreiso", "Pa kreisajai"] },
             { prompt: "Select the correct spelling for 'Right':", target: "Right", correct: "Pa labi", options: ["Pa labi", "Pa labī", "Pa labo", "Pa labajai"] },
-            { prompt: "Select the correct spelling for 'Straight ahead':", target: "Straight ahead", correct: "Taisni uz priekšu", options: ["Taisni uz priekšu", "Taisni uz priekšu!", "Taisni uz priekšu?", "Taisni uz priekšu..."] },
-            { prompt: "Select the correct spelling for 'I am lost':", target: "I am lost", correct: "Es esmu apmaldījies", options: ["Es esmu apmaldijies", "Es esmu apmaldījies", "Es esmu apmaldījusies", "Es apmaldījos"] },
+            { prompt: "Select the correct spelling for 'Straight ahead':", target: "Straight ahead", correct: "Taisni uz priekšu", options: ["Taisni uz priekšu", "Taisni uz prieksu", "Taisni uz priekšū", "Taisni uzz priekšu"] },
+            { prompt: "Select the correct masculine form for 'I am lost':", target: "I am lost", correct: "Es esmu apmaldījies", options: ["Es esmu apmaldijies", "Es esmu apmaldījies", "Es esmu apmaldījusies", "Es apmaldījos"] },
             { prompt: "Fill in the blank: 'The cat is sleeping'", target: "Kaķis ___.", correct: "guļ", options: ["guļ", "guļu", "gulēt", "gulēja"] },
             { prompt: "Fill in the blank: 'I like dogs'", target: "Man patīk ___.", correct: "suņi", options: ["suns", "suņi", "suņu", "suņiem"] },
             { prompt: "Fill in the blank: 'She is a doctor'", target: "Viņa ir ___.", correct: "ārste", options: ["ārsts", "ārste", "ārsti", "ārsta"] },
             { prompt: "Fill in the blank: 'We are going to the sea'", target: "Mēs ejam uz ___.", correct: "jūru", options: ["jūra", "jūru", "jūrā", "jūras"] },
             { prompt: "Fill in the blank: 'The tree is tall'", target: "Koks ir ___.", correct: "augsts", options: ["augsts", "augsta", "augsti", "augstais"] },
             { prompt: "Fill in the blank: 'I am buying shoes'", target: "Es pērku ___.", correct: "kurpes", options: ["kurpe", "kurpes", "kurpēm", "kurpju"] },
-            { prompt: "Fill in the blank: 'It is windy today'", target: "Šodien ir ___.", correct: "vējains", options: ["vējains", "vēja", "vējš", "vējaina"] },
+            { prompt: "Fill in the blank: 'It is windy today'", target: "Šodien ir ___.", correct: "vējains", options: ["vējains", "vēja", "vējš", "vējainš"] },
             { prompt: "Select the correct spelling for 'Twelve':", target: "Twelve", correct: "Divpadsmit", options: ["Divpadsmit", "Divdesmit", "Divsimt", "Divipadesmit", "Divi padsmiti", "Divi simti"], isHard: true },
             { prompt: "Select the correct spelling for 'Twenty':", target: "Twenty", correct: "Divdesmit", options: ["Divdesmit", "Divpadsmit", "Divsimt", "Divi desmiti", "Divdesmits", "Divi simti"], isHard: true },
             { prompt: "Select the correct spelling for 'Thirty':", target: "Thirty", correct: "Trīsdesmit", options: ["Trīsdesmit", "Trīspadsmit", "Trīssimt", "Trīs desmiti", "Trīsdesmits", "Trīs simti"], isHard: true },
@@ -787,19 +819,19 @@
             { prompt: "Select the correct spelling for 'Seventy':", target: "Seventy", correct: "Septiņdesmit", options: ["Septiņdesmit", "Septiņpadsmit", "Septiņsimt", "Septiņi desmiti", "Septiņdesmits", "Septiņi simti"], isHard: true },
             { prompt: "Select the correct spelling for 'Ninety':", target: "Ninety", correct: "Deviņdesmit", options: ["Deviņdesmit", "Deviņpadsmit", "Deviņsimt", "Deviņi desmiti", "Deviņdesmits", "Deviņi simti"], isHard: true },
             { prompt: "Select the correct spelling for 'One hundred':", target: "One hundred", correct: "Simts", options: ["Simts", "Simt", "Simti", "Simtu", "Simtā", "Simtam"], isHard: true },
-            { prompt: "Select the correct spelling for 'Two hundred':", target: "Two hundred", correct: "Divsimt", options: ["Divsimt", "Divi simti", "Divdesmit", "Divpadsmit", "Divsimti", "Divi simts"], isHard: true },
-            { prompt: "Select the correct spelling for 'Five hundred':", target: "Five hundred", correct: "Piecsimt", options: ["Piecsimt", "Pieci simti", "Piecdesmit", "Piecpadsmit", "Piecsimti", "Pieci simts"], isHard: true },
+            { prompt: "Select the correct spelling for 'Two hundred':", target: "Two hundred", correct: "Divsimt", options: ["Divsimt", "Divis simti", "Divdesmit", "Divpadsmit", "Divsimti", "Divi simts"], isHard: true },
+            { prompt: "Select the correct spelling for 'Five hundred':", target: "Five hundred", correct: "Piecsimt", options: ["Piecsimt", "Piecii simti", "Piecdesmit", "Piecpadsmit", "Piecsimti", "Pieci simts"], isHard: true },
             { prompt: "Select the correct spelling for 'One thousand':", target: "One thousand", correct: "Tūkstotis", options: ["Tūkstotis", "Tūkstoši", "Tūkstoša", "Tūkstošu", "Tūkstošiem", "Tūkstotim"], isHard: true },
-            { prompt: "Select the correct spelling for 'First':", target: "First", correct: "Pirmais", options: ["Pirmais", "Pirmā", "Pirmie", "Pirmam", "Pirmajā", "Pirmo"], isHard: true },
-            { prompt: "Select the correct spelling for 'Second':", target: "Second", correct: "Otrais", options: ["Otrais", "Otrā", "Otrie", "Otram", "Otrajā", "Otro"], isHard: true },
-            { prompt: "Select the correct spelling for 'Third':", target: "Third", correct: "Trešais", options: ["Trešais", "Trešā", "Trešie", "Trešam", "Trešajā", "Trešo"], isHard: true },
-            { prompt: "Select the correct spelling for 'Fourth':", target: "Fourth", correct: "Ceturtais", options: ["Ceturtais", "Ceturtā", "Ceturtie", "Ceturtam", "Ceturtajā", "Ceturto"], isHard: true },
-            { prompt: "Select the correct spelling for 'Fifth':", target: "Fifth", correct: "Piektais", options: ["Piektais", "Piektā", "Piektie", "Piektam", "Piektajā", "Piekto"], isHard: true },
-            { prompt: "Select the correct spelling for 'Tenth':", target: "Tenth", correct: "Desmitais", options: ["Desmitais", "Desmitā", "Desmitie", "Desmitam", "Desmitajā", "Desmito"], isHard: true },
-            { prompt: "Select the correct spelling for 'Twelfth':", target: "Twelfth", correct: "Divpadsmitais", options: ["Divpadsmitais", "Divdesmitais", "Divsimtais", "Divpadsmitā", "Divpadsmitie", "Divpadsmitam"], isHard: true },
-            { prompt: "Select the correct spelling for 'Twentieth':", target: "Twentieth", correct: "Divdesmitais", options: ["Divdesmitais", "Divpadsmitais", "Divsimtais", "Divdesmitā", "Divdesmitie", "Divdesmitam"], isHard: true },
-            { prompt: "Select the correct spelling for 'Thirtieth':", target: "Thirtieth", correct: "Trīsdesmitais", options: ["Trīsdesmitais", "Trīspadsmitais", "Trīssimtais", "Trīsdesmitā", "Trīsdesmitie", "Trīsdesmitam"], isHard: true },
-            { prompt: "Select the correct spelling for 'Fiftieth':", target: "Fiftieth", correct: "Piecdesmitais", options: ["Piecdesmitais", "Piecpadsmitais", "Piecsimtais", "Piecdesmitā", "Piecdesmitie", "Piecdesmitam"], isHard: true },
+            { prompt: "Select the correct masculine form for 'First':", target: "First", correct: "Pirmais", options: ["Pirmais", "Pirmā", "Pirmie", "Pirmam", "Pirmajā", "Pirmo"], isHard: true },
+            { prompt: "Select the correct masculine form for 'Second':", target: "Second", correct: "Otrais", options: ["Otrais", "Otrā", "Otrie", "Otram", "Otrajā", "Otro"], isHard: true },
+            { prompt: "Select the correct masculine form for 'Third':", target: "Third", correct: "Trešais", options: ["Trešais", "Trešā", "Trešie", "Trešam", "Trešajā", "Trešo"], isHard: true },
+            { prompt: "Select the correct masculine form for 'Fourth':", target: "Fourth", correct: "Ceturtais", options: ["Ceturtais", "Ceturtā", "Ceturtie", "Ceturtam", "Ceturtajā", "Ceturto"], isHard: true },
+            { prompt: "Select the correct masculine form for 'Fifth':", target: "Fifth", correct: "Piektais", options: ["Piektais", "Piektā", "Piektie", "Piektam", "Piektajā", "Piekto"], isHard: true },
+            { prompt: "Select the correct masculine form for 'Tenth':", target: "Tenth", correct: "Desmitais", options: ["Desmitais", "Desmitā", "Desmitie", "Desmitam", "Desmitajā", "Desmito"], isHard: true },
+            { prompt: "Select the correct masculine form for 'Twelfth':", target: "Twelfth", correct: "Divpadsmitais", options: ["Divpadsmitais", "Divdesmitais", "Divsimtais", "Divpadsmitā", "Divpadsmitie", "Divpadsmitam"], isHard: true },
+            { prompt: "Select the correct masculine form for 'Twentieth':", target: "Twentieth", correct: "Divdesmitais", options: ["Divdesmitais", "Divpadsmitais", "Divsimtais", "Divdesmitā", "Divdesmitie", "Divdesmitam"], isHard: true },
+            { prompt: "Select the correct masculine form for 'Thirtieth':", target: "Thirtieth", correct: "Trīsdesmitais", options: ["Trīsdesmitais", "Trīspadsmitais", "Trīssimtais", "Trīsdesmitā", "Trīsdesmitie", "Trīsdesmitam"], isHard: true },
+            { prompt: "Select the correct masculine form for 'Fiftieth':", target: "Fiftieth", correct: "Piecdesmitais", options: ["Piecdesmitais", "Piecpadsmitais", "Piecsimtais", "Piecdesmitā", "Piecdesmitie", "Piecdesmitam"], isHard: true },
             { prompt: "Select the correct form: 'I live on the twenty-third floor'", target: "Es dzīvoju ___ stāvā.", correct: "divdesmit trešajā", options: ["divdesmit trešajā", "divpadsmit trešajā", "divdesmit trešais", "divdesmit trešā", "divdesmit trešajā stāvā", "divdesmit trešo"], isHard: true },
             { prompt: "Select the correct form: 'This is the fifteenth question'", target: "Šis ir ___ jautājums.", correct: "piecpadsmitais", options: ["piecpadsmitais", "piecdesmitais", "piecpadsmitajā", "piecpadsmitie", "piecpadsmitam", "piecpadesmitais"], isHard: true },
             { prompt: "Select the correct form: 'She finished in second place'", target: "Viņa ierindojās ___ vietā.", correct: "otrajā", options: ["otrajā", "otrais", "otrā", "divdesmitajā", "divi", "otram"], isHard: true }
@@ -807,6 +839,7 @@
     };
 
     let questions = [];
+    let defeatTimeout = null;
     let currentTier = 1;
     let pendingTier = null;
     let currentQuestionIndex = 0;
@@ -838,6 +871,9 @@
         },
         playTone(frequency, duration, type = 'sine', volume = 0.04) {
             if (!this.enabled || !this.audioContext) return;
+            if (this.audioContext.state === 'suspended') {
+                this.audioContext.resume();
+            }
 
             const oscillator = this.audioContext.createOscillator();
             const gain = this.audioContext.createGain();
@@ -909,9 +945,13 @@
     }
 
     function initGame() {
+        clearTimeout(defeatTimeout);
+        defeatTimeout = null;
         currentTier = 1;
         pendingTier = null;
         questions = [...tieredQuestions[currentTier]].sort(() => Math.random() - 0.5);
+        window.currentTier = currentTier;
+        window.questions = questions;
         currentQuestionIndex = 0;
         mistakeLog = [];
         redHearts = 3;
@@ -985,6 +1025,8 @@
         currentTier = pendingTier;
         pendingTier = null;
         questions = [...tieredQuestions[currentTier]].sort(() => Math.random() - 0.5);
+        window.currentTier = currentTier;
+        window.questions = questions;
         currentQuestionIndex = 0;
         isAnswerChecked = false;
         selectedAnswer = null;
@@ -1008,7 +1050,7 @@
     function loadQuestion() {
         if (currentQuestionIndex >= questions.length) {
             if (currentTier >= 3) {
-                showReviewScreen('Run complete', `You completed the full run. Review the mistakes you made below.`);
+                showScreen('victory-screen');
                 return;
             }
 
@@ -1077,19 +1119,38 @@
     }
 
     function handleKeyboardAdvance(event) {
-        if (event.key !== 'Enter') return;
-
         const introOverlay = document.getElementById('intro-overlay');
         const isIntroVisible = introOverlay && !introOverlay.classList.contains('hidden');
 
-        if (isIntroVisible) {
+        if (event.key === 'Enter' && isIntroVisible) {
             event.preventDefault();
             document.getElementById('intro-button')?.click();
             return;
         }
 
+        const levelModal = document.getElementById('level-modal');
+        if (event.key === 'Enter' && levelModal.classList.contains('visible')) {
+            event.preventDefault();
+            continueAfterLevelUp();
+            return;
+        }
+
         const activeScreen = document.querySelector('.screen.active')?.id;
         if (activeScreen !== 'game-screen') return;
+
+        if (/^[1-6]$/.test(event.key)) {
+            event.preventDefault();
+            document.querySelectorAll('.option-btn')[Number(event.key) - 1]?.click();
+            return;
+        }
+
+        if (event.key.toLowerCase() === 'h') {
+            event.preventDefault();
+            useHint();
+            return;
+        }
+
+        if (event.key !== 'Enter') return;
 
         event.preventDefault();
 
@@ -1110,6 +1171,8 @@
     }
 
     function showDefeatScreen() {
+        clearTimeout(defeatTimeout);
+        defeatTimeout = null;
         const summaryText = `You missed ${mistakeLog.length} question${mistakeLog.length === 1 ? '' : 's'} this run.`;
         const gameOverSummary = document.getElementById('game-over-summary');
         if (gameOverSummary) {
@@ -1189,8 +1252,11 @@
         answerButtons.forEach((button) => {
             button.disabled = true;
             if (button.textContent.replace(/^\d+\.\s*/, '') === q.correct) {
-                button.classList.add('selected');
+                button.classList.add('is-correct');
+            } else if (button.textContent.replace(/^\d+\.\s*/, '') === selectedAnswer) {
+                button.classList.add('is-wrong');
             }
+            button.classList.remove('selected');
         });
 
         if (selectedAnswer === q.correct) {
@@ -1260,7 +1326,7 @@
             document.getElementById('check-action').disabled = false;
 
             if (getTotalHearts() <= 0) {
-                setTimeout(() => {
+                defeatTimeout = setTimeout(() => {
                     showDefeatScreen();
                 }, 900);
             }
