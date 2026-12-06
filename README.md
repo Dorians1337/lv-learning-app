@@ -32,6 +32,7 @@ If you want to pull this project locally and inspect the automated scripts, run 
 1. **Clone the repository:**
    ```bash
    git clone https://github.com/Dorians1337/lv-learning-app.git
+
    cd lv-learning-app
    ```
 

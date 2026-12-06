@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 async function openGame(page) {
-  await page.goto('/');
+  await page.goto('/?testMode=true');
   await expect(page.getByRole('button', { name: 'DESCEND' })).toBeVisible();
   await page.getByRole('button', { name: 'DESCEND' }).click();
   await expect(page.locator('#game-screen')).toHaveClass(/active/);
@@ -26,15 +26,20 @@ test('game opens and exposes the stage 1 question pool', async ({ page }) => {
   const firstQuestion = await page.evaluate(() => ({
     currentTier: window.currentTier,
     questionsLength: window.questions.length,
-    helloQuestion: window.questions.find((question) => question.target === 'Hello')
+    firstPrompt: window.questions[0].prompt,
+    firstCorrect: window.questions[0].correct,
+    firstOptions: window.questions[0].options,
+    visibleOptions: Array.from(document.querySelectorAll('.option-btn')).map((button) =>
+      button.textContent.replace(/^\d+\.\s*/, '')
+    )
   }));
 
   expect(firstQuestion.currentTier).toBe(1);
   expect(firstQuestion.questionsLength).toBeGreaterThan(0);
-  expect(firstQuestion.helloQuestion.prompt).toBe("Select the correct spelling for 'Hello':");
-  expect(firstQuestion.helloQuestion.correct).toBe('Sveiki');
-  expect(firstQuestion.helloQuestion.options[0]).toBe('Sveķi');
-  expect(firstQuestion.helloQuestion.options[1]).toBe('Sveiki');
+  expect(firstQuestion.firstPrompt).toBe("Select the correct spelling for 'Hello':");
+  expect(firstQuestion.firstCorrect).toBe('Sveiki');
+  expect(firstQuestion.firstOptions).toEqual(['Sveķi', 'Sveiki', 'Sveikī', 'Sveikii']);
+  expect(firstQuestion.visibleOptions).toEqual(firstQuestion.firstOptions);
 });
 
 test('player can build a streak and buy a yellow heart', async ({ page }) => {
