@@ -19,7 +19,16 @@
 <!-- GAME SCREEN -->
 <div id="game-screen" class="container screen">
     <div class="header-status">
-        <div class="hearts" id="hearts-display" data-testid="hearts">❤️❤️❤️</div>
+        <div class="header-left">
+            <div class="hearts" id="hearts-display" data-testid="hearts">❤️❤️❤️</div>
+            <div class="run-stats">
+                <div id="tier-progress" data-testid="tier-progress">Tier 1 • 1/36</div>
+                <div class="run-stats-row">
+                    <span id="xp-display" data-testid="xp-display">✨ XP: 0</span>
+                    <span id="best-streak-display" data-testid="best-streak">🏆 Best: 0</span>
+                </div>
+            </div>
+        </div>
         <div class="status-right">
             <div class="streak-counter" id="streak-display" data-testid="streak">🔥 Streak: 0</div>
             <button class="sound-toggle" id="sound-toggle" aria-label="Toggle sound">🔊</button>
@@ -38,9 +47,16 @@
     <div class="word-box" id="target-word">Hello</div>
     <div class="hard-badge" id="hard-badge">✨ Answering this question correctly awards 💛</div>
 
+    <div id="word-bank" class="word-bank" hidden>
+        <div class="word-bank-label">Your sentence</div>
+        <div id="word-bank-tray" class="word-bank-tray" data-testid="word-bank-tray" aria-label="Your sentence"></div>
+        <div class="word-bank-label">Word bank</div>
+        <div id="word-bank-tiles" class="word-bank-tiles" aria-label="Word bank"></div>
+    </div>
     <div class="options-container" id="options" data-testid="options"></div>
 
     <div class="feedback" id="feedback"></div>
+    <div id="grammar-tip" class="grammar-tip" aria-live="polite" hidden></div>
 
     <div class="footer-status">
         <div class="heart-progress" id="heart-progress">0/10 ❤️</div>
@@ -64,6 +80,7 @@
 <div id="game-over-screen" class="container screen">
     <h1 class="screen-title game-over-title">Game Over</h1>
     <p id="game-over-summary" class="screen-summary">Better luck next time &lt;3!</p>
+    <p id="game-over-stats" class="run-summary"></p>
     <button class="restart-btn" onclick="resetGame()">Try Again</button>
     <div class="screen-actions">
         <button class="restart-btn secondary-btn" onclick="showReviewScreen('Run ended', 'Here are the questions you missed this run.')">Review Mistakes</button>
@@ -75,6 +92,7 @@
     <h1 id="review-title" class="review-title">Mistake Log</h1>
     <p id="review-subtitle" class="review-subtitle">Here are the questions you missed this run.</p>
     <div id="review-list" class="review-list"></div>
+    <button id="practice-mistakes-btn" class="restart-btn secondary-btn" data-testid="practice-mistakes" onclick="startMistakePractice()" hidden>Practice Mistakes</button>
     <button id="review-button" class="restart-btn" onclick="resetGame()">Play Again</button>
 </div>
 
@@ -82,6 +100,7 @@
 <div id="victory-screen" class="container screen">
     <h1 class="screen-title victory-title">Lieliski!</h1>
     <p class="screen-summary">You completed the run successfully!</p>
+    <p id="victory-stats" class="run-summary"></p>
     <button class="restart-btn" onclick="resetGame()">Play Again</button>
     <div class="screen-actions">
         <button class="restart-btn secondary-btn" onclick="showReviewScreen('Run complete', 'You completed the full run. Review the mistakes you made below.')">Review Mistakes</button>

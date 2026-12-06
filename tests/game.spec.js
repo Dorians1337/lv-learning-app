@@ -20,6 +20,32 @@ async function answerCurrentQuestionCorrectly(page) {
   await page.locator('#check-action').click();
 }
 
+async function openWordBankQuestion(page, { redHearts = 3, goldHearts = 0 } = {}) {
+  await openGame(page);
+  await page.evaluate(({ red, gold }) => {
+    const wordBankQuestion = tieredQuestions[2].find((question) => question.type === 'word-bank');
+    currentTier = 2;
+    window.currentTier = currentTier;
+    questions = [wordBankQuestion];
+    window.questions = questions;
+    currentQuestionIndex = 0;
+    redHearts = red;
+    goldHearts = gold;
+    blackHearts = 0;
+    whiteHearts = 0;
+    mistakeLog = [];
+    isAnswerChecked = false;
+    loadQuestion();
+  }, { red: redHearts, gold: goldHearts });
+  await expect(page.locator('#word-bank')).toBeVisible();
+}
+
+async function selectWordBankTokens(page, tokens) {
+  for (const token of tokens) {
+    await page.locator('#word-bank-tiles').getByRole('button', { name: `Add ${token} to sentence` }).click();
+  }
+}
+
 test('game opens and exposes the stage 1 question pool', async ({ page }) => {
   await openGame(page);
 
@@ -40,6 +66,42 @@ test('game opens and exposes the stage 1 question pool', async ({ page }) => {
   expect(firstQuestion.firstCorrect).toBe('Sveiki');
   expect(firstQuestion.firstOptions).toEqual(['Sveķi', 'Sveiki', 'Sveikī', 'Sveikii']);
   expect(firstQuestion.visibleOptions).toEqual(firstQuestion.firstOptions);
+});
+
+test('header tracks tier progress, XP, streak bonus, and grammar tips', async ({ page }) => {
+  await openGame(page);
+  await expect(page.getByTestId('tier-progress')).toHaveText('Tier 1 • 1/36');
+
+  await page.evaluate(() => {
+    questions[0].tip = 'Test grammar tip.';
+  });
+
+  const correctOptionIndex = await page.evaluate(() => {
+    const correct = window.questions[currentQuestionIndex].correct;
+    return Array.from(document.querySelectorAll('.option-btn')).findIndex((button) =>
+      button.textContent.replace(/^\d+\.\s*/, '') === correct
+    );
+  });
+  await page.locator('.option-btn').nth(correctOptionIndex).click();
+
+  await expect(page.locator('#grammar-tip')).toBeVisible();
+  await expect(page.locator('#grammar-tip')).toHaveText('Test grammar tip.');
+  await page.locator('#check-action').click();
+
+  await expect(page.getByTestId('xp-display')).toHaveText('✨ XP: 10');
+  await expect(page.getByTestId('best-streak')).toHaveText('🏆 Best: 1');
+  await expect(page.getByTestId('tier-progress')).toHaveText('Tier 1 • 2/36');
+
+  await answerCurrentQuestionCorrectly(page);
+  await expect(page.getByTestId('xp-display')).toHaveText('✨ XP: 25');
+  await expect(page.getByTestId('best-streak')).toHaveText('🏆 Best: 2');
+
+  await page.evaluate(() => {
+    questions[currentQuestionIndex].isHard = true;
+  });
+  await answerCurrentQuestionCorrectly(page);
+  await expect(page.getByTestId('xp-display')).toHaveText('✨ XP: 60');
+  await expect(page.getByTestId('best-streak')).toHaveText('🏆 Best: 3');
 });
 
 test('player can build a streak and buy a yellow heart', async ({ page }) => {
@@ -134,6 +196,118 @@ test('Enter dismisses the level-up modal and tier 3 completion shows victory', a
   await page.locator('#check-action').click();
   await expect(page.locator('#victory-screen')).toHaveClass(/active/);
   await expect(page.locator('#review-screen')).not.toHaveClass(/active/);
+  await expect(page.locator('#victory-stats')).toContainText('Personal best:');
+});
+
+test('Practice Mistakes starts a mini-run containing only missed questions', async ({ page }) => {
+  await openGame(page);
+
+  await page.evaluate(() => {
+    questions = questions.slice(0, 2);
+    window.questions = questions;
+    currentQuestionIndex = 0;
+    redHearts = 2;
+    updateStatusDisplay();
+    loadQuestion();
+  });
+
+  for (let index = 0; index < 2; index++) {
+    const wrongOptionIndex = await page.evaluate(() => {
+      const correct = window.questions[currentQuestionIndex].correct;
+      return Array.from(document.querySelectorAll('.option-btn')).findIndex((button) =>
+        button.textContent.replace(/^\d+\.\s*/, '') !== correct
+      );
+    });
+    await page.locator('.option-btn').nth(wrongOptionIndex).click();
+    await page.locator('#check-action').click();
+  }
+
+  await expect(page.locator('#game-over-screen')).toHaveClass(/active/);
+  await expect(page.locator('#game-over-stats')).toContainText('This run: 0 XP');
+  await page.getByRole('button', { name: 'Review Mistakes' }).click();
+  await expect(page.locator('#review-list .review-item')).toHaveCount(2);
+  await expect(page.getByTestId('practice-mistakes')).toBeVisible();
+
+  await page.getByTestId('practice-mistakes').click();
+  await expect(page.locator('#game-screen')).toHaveClass(/active/);
+  await expect(page.getByTestId('tier-progress')).toHaveText('Practice • 1/2');
+  await expect(page.locator('#target-word')).toHaveText('Hello');
+
+  await answerCurrentQuestionCorrectly(page);
+  await expect(page.getByTestId('tier-progress')).toHaveText('Practice • 2/2');
+  await expect(page.locator('#target-word')).toHaveText('Thank you');
+  await answerCurrentQuestionCorrectly(page);
+
+  await expect(page.locator('#review-screen')).toHaveClass(/active/);
+  await expect(page.locator('#review-title')).toHaveText('Practice complete');
+  await expect(page.locator('#review-list .review-item')).toHaveCount(2);
+});
+
+test('word-bank tiles can be selected and returned without submitting', async ({ page }) => {
+  await openWordBankQuestion(page);
+
+  const tray = page.getByTestId('word-bank-tray');
+  await expect(page.locator('#word-bank-tiles').getByTestId('word-bank-tile')).toHaveText([
+    'Es', 'dzeru', 'ūdeni.', 'Tu', 'dzer', 'ūdens.'
+  ]);
+  await expect(tray.getByTestId('word-bank-tile')).toHaveCount(0);
+  await page.locator('#word-bank-tiles').getByRole('button', { name: 'Add Es to sentence' }).click();
+  await expect(tray.getByTestId('word-bank-tile')).toHaveText('Es');
+  await expect(page.getByTestId('check')).toHaveText('CHECK');
+  await expect(page.locator('#feedback')).toBeEmpty();
+
+  await tray.getByRole('button', { name: 'Remove Es from sentence' }).click();
+  await expect(tray.getByTestId('word-bank-tile')).toHaveCount(0);
+  await expect(page.locator('#word-bank-tiles').getByRole('button', { name: 'Add Es to sentence' })).toBeVisible();
+});
+
+test('word-bank CHECK accepts a correctly assembled sentence', async ({ page }) => {
+  await openWordBankQuestion(page);
+  await selectWordBankTokens(page, ['Es', 'dzeru', 'ūdeni.']);
+
+  await page.getByTestId('check').click();
+
+  await expect(page.locator('#feedback')).toContainText('✓ Correct solution!');
+  await expect(page.locator('#grammar-tip')).toBeVisible();
+  await expect(page.locator('#word-bank-tray .word-bank-tile.is-correct')).toHaveCount(3);
+  await expect(page.getByTestId('check')).toHaveText('CONTINUE');
+});
+
+test('word-bank mistakes appear in review and can be practiced', async ({ page }) => {
+  await openWordBankQuestion(page, { redHearts: 1 });
+  await selectWordBankTokens(page, ['Es', 'dzeru', 'ūdens.']);
+
+  await page.getByTestId('check').click();
+  await expect(page.locator('#feedback')).toContainText('Correct answer was: Es dzeru ūdeni.');
+  await expect(page.locator('#word-bank-tray .word-bank-tile.is-wrong')).toHaveCount(3);
+  await expect(page.locator('#game-over-screen')).toHaveClass(/active/);
+
+  await page.getByRole('button', { name: 'Review Mistakes' }).click();
+  await expect(page.locator('#review-list .review-item')).toContainText('Es dzeru ūdens.');
+  await expect(page.locator('#review-list .review-item')).toContainText('Es dzeru ūdeni.');
+  await page.getByTestId('practice-mistakes').click();
+
+  await expect(page.locator('#word-bank')).toBeVisible();
+  await selectWordBankTokens(page, ['Es', 'dzeru', 'ūdeni.']);
+  await page.getByTestId('check').click();
+  await page.getByTestId('check').click();
+  await expect(page.locator('#review-title')).toHaveText('Practice complete');
+});
+
+test('word-bank HINT removes an unused distractor tile', async ({ page }) => {
+  await openWordBankQuestion(page, { goldHearts: 1 });
+  const tiles = page.locator('#word-bank-tiles').getByTestId('word-bank-tile');
+  const before = await tiles.allTextContents();
+  const distractors = await page.evaluate(() => window.questions[currentQuestionIndex].distractorTokens);
+
+  await page.getByTestId('hint').click();
+
+  const after = await tiles.allTextContents();
+  const removed = before.filter((token) => !after.includes(token));
+  expect(after).toHaveLength(before.length - 1);
+  expect(removed).toHaveLength(1);
+  expect(distractors).toContain(removed[0]);
+  await expect(page.locator('#feedback')).toContainText('one distractor tile removed.');
 });
 
 test('black heart cracks into a white heart and the white heart is destroyed on the next wrong answer', async ({ page }) => {

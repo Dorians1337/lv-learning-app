@@ -146,6 +146,27 @@ body::before {
     padding: 12px 16px;
     box-shadow: 0 12px 24px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.04);
 }
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+.run-stats {
+    display: grid;
+    gap: 4px;
+    color: var(--text-soft);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+}
+.run-stats-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: var(--gold-soft);
+}
 .status-right {
     display: flex;
     align-items: center;
@@ -296,6 +317,75 @@ body::before {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px 10px;
 }
+.word-bank {
+    width: 100%;
+    margin-bottom: 10px;
+}
+.word-bank[hidden],
+.options-container[hidden] {
+    display: none;
+}
+.word-bank-label {
+    margin: 8px 0 6px;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-align: left;
+    text-transform: uppercase;
+}
+.word-bank-tray,
+.word-bank-tiles {
+    display: flex;
+    min-height: 54px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px;
+    border-radius: 12px;
+}
+.word-bank-tray {
+    border: 1px dashed rgba(122, 209, 255, 0.4);
+    background: rgba(18, 28, 33, 0.72);
+}
+.word-bank-tray:empty::before {
+    content: "Tap words below to build your sentence";
+    color: var(--text-muted);
+    font-size: 14px;
+}
+.word-bank-tiles {
+    border: 1px solid rgba(122, 209, 255, 0.14);
+    background: rgba(24, 36, 42, 0.7);
+}
+.word-bank-tile {
+    border: 1px solid rgba(122, 209, 255, 0.3);
+    border-radius: 9px;
+    padding: 9px 13px;
+    background: linear-gradient(180deg, #354950, #26373e);
+    color: var(--text);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 0 rgba(12, 21, 25, 0.7);
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+.word-bank-tile:hover:not(:disabled) {
+    transform: translateY(-1px);
+    filter: brightness(1.12);
+}
+.word-bank-tile:disabled {
+    cursor: default;
+}
+.word-bank-tile.is-correct {
+    border-color: #78c98c;
+    background: linear-gradient(180deg, #315f42, #244833);
+}
+.word-bank-tile.is-wrong {
+    border-color: #e47b73;
+    background: linear-gradient(180deg, #713b3a, #542d2d);
+}
 .option-btn {
     background: linear-gradient(180deg, rgba(35, 50, 58, 0.96), rgba(26, 38, 44, 0.98));
     border: 1px solid rgba(122, 209, 255, 0.18);
@@ -391,6 +481,22 @@ body::before {
     font-weight: 700;
     min-height: 22px;
 }
+.grammar-tip {
+    width: 100%;
+    box-sizing: border-box;
+    margin: -2px 0 8px;
+    padding: 8px 12px;
+    border: 1px solid rgba(122, 209, 255, 0.18);
+    border-radius: 10px;
+    background: rgba(22, 31, 36, 0.72);
+    color: var(--text-soft);
+    font-size: 14px;
+    line-height: 1.4;
+    text-align: left;
+}
+.grammar-tip[hidden] {
+    display: none;
+}
 .correct { color: #9cc28b; }
 .wrong { color: #d46a5d; }
 .screen {
@@ -471,6 +577,13 @@ body::before {
     font-size: 20px;
     color: #afafaf;
     margin-bottom: 10px;
+}
+.run-summary {
+    max-width: 90%;
+    margin: 0 0 8px;
+    color: var(--text-soft);
+    font-size: 14px;
+    line-height: 1.5;
 }
 .screen-actions {
     display: flex;
@@ -576,4 +689,15 @@ body::before {
     align-items: center;
     justify-content: center;
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+}
+
+@media (max-width: 700px) {
+    .header-status {
+        flex-wrap: wrap;
+    }
+    .header-left,
+    .status-right {
+        width: 100%;
+        justify-content: space-between;
+    }
 }

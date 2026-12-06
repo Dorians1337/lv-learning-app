@@ -1,11 +1,35 @@
 const testMode = new URLSearchParams(window.location.search).get('testMode') === 'true';
+const PERSONAL_BEST_STORAGE_KEY = 'lv-learning-personal-best';
+
+function loadPersonalBest() {
+    const storedStats = JSON.parse(localStorage.getItem(PERSONAL_BEST_STORAGE_KEY) || '{"xp":0,"bestStreak":0}');
+    if (
+        !storedStats ||
+        !Number.isSafeInteger(storedStats.xp) ||
+        !Number.isSafeInteger(storedStats.bestStreak) ||
+        storedStats.xp < 0 ||
+        storedStats.bestStreak < 0
+    ) {
+        throw new Error('Stored personal best stats are invalid.');
+    }
+
+    return storedStats;
+}
 
 let questions = [];
 let defeatTimeout = null;
+let personalBest = loadPersonalBest();
 let currentTier = 1;
 let pendingTier = null;
 let currentQuestionIndex = 0;
+let runXp = 0;
+let runBestStreak = 0;
+let practiceMode = false;
+let practiceQuestionCount = 0;
 let selectedAnswer = null;
+let wordBankTokens = [];
+let selectedWordBankTokenIds = [];
+let removedWordBankTokenIds = [];
 let mistakeLog = [];
 let isAnswerChecked = false;
 let redHearts = 3;
@@ -111,6 +135,8 @@ function initGame() {
     defeatTimeout = null;
     currentTier = 1;
     pendingTier = null;
+    practiceMode = false;
+    practiceQuestionCount = 0;
     questions = getTierQuestions(currentTier);
     window.currentTier = currentTier;
     window.questions = questions;
@@ -121,6 +147,8 @@ function initGame() {
     blackHearts = 0;
     whiteHearts = 0;
     currentStreak = 0;
+    runXp = 0;
+    runBestStreak = 0;
     totalCorrectAnswers = 0;
     heartProgressCount = 0;
     isAnswerChecked = false;
@@ -215,8 +243,22 @@ function getTierQuestions(tier) {
 }
 
 function loadQuestion() {
+    updateRunStatsDisplay();
+
     if (currentQuestionIndex >= questions.length) {
+        if (practiceMode) {
+            const completedPracticeCount = practiceQuestionCount;
+            practiceMode = false;
+            practiceQuestionCount = 0;
+            showReviewScreen(
+                'Practice complete',
+                `You practiced ${completedPracticeCount} missed question${completedPracticeCount === 1 ? '' : 's'}.`
+            );
+            return;
+        }
+
         if (currentTier >= 3) {
+            updateRunSummaryDisplays();
             showScreen('victory-screen');
             return;
         }
@@ -234,6 +276,9 @@ function loadQuestion() {
     hasUsedHintForCurrentQuestion = false;
     document.getElementById('feedback').className = 'feedback';
     document.getElementById('feedback').textContent = '';
+    const grammarTip = document.getElementById('grammar-tip');
+    grammarTip.textContent = '';
+    grammarTip.hidden = true;
     document.getElementById('check-action').textContent = 'CHECK';
     document.getElementById('check-action').disabled = false;
     updateActionLabels();
@@ -246,35 +291,106 @@ function loadQuestion() {
     const hardBadge = document.getElementById('hard-badge');
     hardBadge.style.display = q.isHard ? 'inline-flex' : 'none';
 
-    const displayOptions = testMode ? [...q.options] : shuffleArray(q.options);
     const optionsDiv = document.getElementById('options');
+    const wordBank = document.getElementById('word-bank');
     optionsDiv.innerHTML = '';
-    optionsDiv.classList.toggle('hard-grid', Array.isArray(displayOptions) && displayOptions.length >= 6);
+    optionsDiv.hidden = q.type === 'word-bank';
+    wordBank.hidden = q.type !== 'word-bank';
 
-    displayOptions.forEach((option, index) => {
-        const button = document.createElement('button');
-        button.className = 'option-btn';
-        button.dataset.testid = 'option';
-        button.innerText = `${index + 1}.   ${option}`;
-        button.disabled = false;
-        button.style.opacity = '1';
-        button.style.textDecoration = 'none';
-        button.onclick = () => {
-            if (!isAnswerChecked) {
-                selectOption(button, option);
-            }
-        };
-        optionsDiv.appendChild(button);
-    });
-
-    if (displayOptions.length <= 4) {
-        optionsDiv.classList.remove('hard-grid');
+    if (q.type === 'word-bank') {
+        initializeWordBank(q);
     } else {
-        optionsDiv.classList.add('hard-grid');
+        const displayOptions = testMode ? [...q.options] : shuffleArray(q.options);
+        optionsDiv.classList.toggle('hard-grid', displayOptions.length >= 6);
+
+        displayOptions.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.className = 'option-btn';
+            button.dataset.testid = 'option';
+            button.innerText = `${index + 1}.   ${option}`;
+            button.disabled = false;
+            button.style.opacity = '1';
+            button.style.textDecoration = 'none';
+            button.onclick = () => {
+                if (!isAnswerChecked) {
+                    selectOption(button, option);
+                }
+            };
+            optionsDiv.appendChild(button);
+        });
+
+        if (displayOptions.length <= 4) {
+            optionsDiv.classList.remove('hard-grid');
+        } else {
+            optionsDiv.classList.add('hard-grid');
+        }
     }
 
     const progressPercent = (currentQuestionIndex / questions.length) * 100;
     document.getElementById('progress').style.width = `${progressPercent}%`;
+}
+
+function initializeWordBank(question) {
+    const answerTokens = question.answerTokens.map((token, index) => ({
+        id: index,
+        token,
+        distractor: false
+    }));
+    const distractorTokens = question.distractorTokens.map((token, index) => ({
+        id: answerTokens.length + index,
+        token,
+        distractor: true
+    }));
+
+    wordBankTokens = [...answerTokens, ...distractorTokens];
+    if (!testMode) {
+        wordBankTokens = shuffleArray(wordBankTokens);
+    }
+    selectedWordBankTokenIds = [];
+    removedWordBankTokenIds = [];
+    selectedAnswer = null;
+    renderWordBankTiles();
+}
+
+function renderWordBankTiles() {
+    const tray = document.getElementById('word-bank-tray');
+    const bank = document.getElementById('word-bank-tiles');
+    tray.innerHTML = '';
+    bank.innerHTML = '';
+
+    const createTile = (word, inTray) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'word-bank-tile';
+        button.dataset.testid = 'word-bank-tile';
+        button.dataset.tokenId = word.id;
+        button.textContent = word.token;
+        button.disabled = isAnswerChecked;
+        button.setAttribute('aria-label', inTray ? `Remove ${word.token} from sentence` : `Add ${word.token} to sentence`);
+        button.onclick = () => {
+            if (isAnswerChecked) return;
+
+            if (inTray) {
+                selectedWordBankTokenIds = selectedWordBankTokenIds.filter((id) => id !== word.id);
+            } else {
+                selectedWordBankTokenIds.push(word.id);
+            }
+            selectedAnswer = selectedWordBankTokenIds
+                .map((id) => wordBankTokens.find((token) => token.id === id).token)
+                .join(' ');
+            renderWordBankTiles();
+        };
+        return button;
+    };
+
+    selectedWordBankTokenIds.forEach((id) => {
+        const word = wordBankTokens.find((token) => token.id === id);
+        tray.appendChild(createTile(word, true));
+    });
+
+    wordBankTokens
+        .filter((word) => !selectedWordBankTokenIds.includes(word.id) && !removedWordBankTokenIds.includes(word.id))
+        .forEach((word) => bank.appendChild(createTile(word, false)));
 }
 
 function selectOption(button, option) {
@@ -346,6 +462,7 @@ function showDefeatScreen() {
     if (gameOverSummary) {
         gameOverSummary.textContent = summaryText;
     }
+    updateRunSummaryDisplays();
     showScreen('game-over-screen');
 }
 
@@ -375,8 +492,31 @@ function useHint() {
     }
 
     const q = questions[currentQuestionIndex];
-    const wrongOptions = q.options.filter(option => option !== q.correct);
+    if (q.type === 'word-bank') {
+        const availableDistractors = wordBankTokens.filter((word) =>
+            word.distractor &&
+            !selectedWordBankTokenIds.includes(word.id) &&
+            !removedWordBankTokenIds.includes(word.id)
+        );
 
+        if (availableDistractors.length === 0) {
+            showTemporaryFeedback('No unused distractor tile is available.', 'wrong');
+            return;
+        }
+
+        const tileToRemove = testMode
+            ? availableDistractors[0]
+            : availableDistractors[Math.floor(Math.random() * availableDistractors.length)];
+        removedWordBankTokenIds.push(tileToRemove.id);
+        renderWordBankTiles();
+        goldHearts--;
+        hasUsedHintForCurrentQuestion = true;
+        updateStatusDisplay();
+        showTemporaryFeedback('Hint used: one distractor tile removed.', 'correct');
+        return;
+    }
+
+    const wrongOptions = q.options.filter(option => option !== q.correct);
     if (wrongOptions.length === 0) {
         showTemporaryFeedback('No hint available for this question.', 'wrong');
         return;
@@ -402,6 +542,14 @@ function useHint() {
 
 function checkAnswer() {
     const feedbackDiv = document.getElementById('feedback');
+    const q = questions[currentQuestionIndex];
+    if (q.type === 'word-bank' && selectedWordBankTokenIds.length !== q.answerTokens.length) {
+        feedbackDiv.className = 'feedback wrong';
+        feedbackDiv.textContent = 'Please complete the sentence first!';
+        soundManager.play('wrong');
+        return;
+    }
+
     if (!selectedAnswer) {
         feedbackDiv.className = 'feedback wrong';
         feedbackDiv.textContent = 'Please select an option first!';
@@ -414,24 +562,34 @@ function checkAnswer() {
     document.getElementById('check-action').disabled = false;
     document.getElementById('hint-action').disabled = true;
 
-    const q = questions[currentQuestionIndex];
-    const answerButtons = document.querySelectorAll('.option-btn');
-
-    answerButtons.forEach((button) => {
-        button.disabled = true;
-        if (button.textContent.replace(/^\d+\.\s*/, '') === q.correct) {
-            button.classList.add('is-correct');
-        } else if (button.textContent.replace(/^\d+\.\s*/, '') === selectedAnswer) {
-            button.classList.add('is-wrong');
-        }
-        button.classList.remove('selected');
-    });
+    if (q.type === 'word-bank') {
+        document.querySelectorAll('.word-bank-tile').forEach((button) => {
+            button.disabled = true;
+            button.classList.add(selectedAnswer === q.correct ? 'is-correct' : 'is-wrong');
+        });
+    } else {
+        const answerButtons = document.querySelectorAll('.option-btn');
+        answerButtons.forEach((button) => {
+            button.disabled = true;
+            if (button.textContent.replace(/^\d+\.\s*/, '') === q.correct) {
+                button.classList.add('is-correct');
+            } else if (button.textContent.replace(/^\d+\.\s*/, '') === selectedAnswer) {
+                button.classList.add('is-wrong');
+            }
+            button.classList.remove('selected');
+        });
+    }
 
     if (selectedAnswer === q.correct) {
         feedbackDiv.className = 'feedback correct';
         soundManager.play('correct');
         heartProgressCount++;
+        const streakBonus = currentStreak > 0 ? 5 : 0;
+        const xpEarned = 10 + (q.isHard ? 20 : 0) + streakBonus;
+        runXp += xpEarned;
         currentStreak++;
+        runBestStreak = Math.max(runBestStreak, currentStreak);
+        savePersonalBest();
         totalCorrectAnswers++;
 
         if (heartProgressCount >= 10) {
@@ -445,17 +603,18 @@ function checkAnswer() {
             if (goldHearts < 3) {
                 goldHearts++;
             }
-            feedbackDiv.textContent = '✓ Correct solution! 💛 Gold heart earned!';
+            feedbackDiv.textContent = `✓ Correct solution! +${xpEarned} XP 💛 Gold heart earned!`;
         } else {
-            feedbackDiv.textContent = '✓ Correct solution!';
+            feedbackDiv.textContent = `✓ Correct solution! +${xpEarned} XP`;
         }
     } else {
         const mistakeEntry = {
-            tier: currentTier,
+            tier: q.tier || currentTier,
             prompt: q.prompt,
             target: q.target,
             selectedAnswer,
-            correct: q.correct
+            correct: q.correct,
+            question: { ...q }
         };
 
         const isAlreadyRecorded = mistakeLog.some((entry) =>
@@ -473,17 +632,19 @@ function checkAnswer() {
         soundManager.play('wrong');
         currentStreak = 0;
 
-        if (blackHearts > 0) {
-            blackHearts--;
-            whiteHearts++;
-            feedbackDiv.textContent = `✕ Wrong. Correct answer was: ${q.correct} — Black Heart cracked into a White Heart.`;
-        } else if (whiteHearts > 0) {
-            whiteHearts--;
-            feedbackDiv.textContent = `✕ Wrong. Correct answer was: ${q.correct} — White Heart destroyed.`;
-        } else if (redHearts > 0) {
-            redHearts--;
-        } else if (goldHearts > 0) {
-            goldHearts--;
+        if (!practiceMode) {
+            if (blackHearts > 0) {
+                blackHearts--;
+                whiteHearts++;
+                feedbackDiv.textContent = `✕ Wrong. Correct answer was: ${q.correct} — Black Heart cracked into a White Heart.`;
+            } else if (whiteHearts > 0) {
+                whiteHearts--;
+                feedbackDiv.textContent = `✕ Wrong. Correct answer was: ${q.correct} — White Heart destroyed.`;
+            } else if (redHearts > 0) {
+                redHearts--;
+            } else if (goldHearts > 0) {
+                goldHearts--;
+            }
         }
 
         document.querySelectorAll('.option-btn').forEach((button) => {
@@ -493,13 +654,16 @@ function checkAnswer() {
         document.getElementById('hint-action').disabled = true;
         document.getElementById('check-action').disabled = false;
 
-        if (getTotalHearts() <= 0) {
+        if (!practiceMode && getTotalHearts() <= 0) {
             defeatTimeout = setTimeout(() => {
                 showDefeatScreen();
             }, 900);
         }
     }
 
+    const grammarTip = document.getElementById('grammar-tip');
+    grammarTip.textContent = q.tip || '';
+    grammarTip.hidden = !q.tip;
     updateHeartProgressDisplay();
     updateStatusDisplay();
 }
@@ -543,6 +707,37 @@ function updateStatusDisplay() {
     document.getElementById('shop-btn').disabled = currentStreak < 3 || goldHearts >= 3;
     document.getElementById('black-shop-btn').disabled = currentStreak < 10 || blackHearts >= 3;
     document.getElementById('streak-display').textContent = `🔥 Streak: ${currentStreak}`;
+    updateRunStatsDisplay();
+}
+
+function updateRunStatsDisplay() {
+    const totalQuestions = questions.length;
+    const questionNumber = totalQuestions ? Math.min(currentQuestionIndex + 1, totalQuestions) : 0;
+    const progressLabel = practiceMode ? 'Practice' : `Tier ${currentTier}`;
+    document.getElementById('tier-progress').textContent = `${progressLabel} • ${questionNumber}/${totalQuestions}`;
+    document.getElementById('xp-display').textContent = `✨ XP: ${runXp}`;
+    document.getElementById('best-streak-display').textContent = `🏆 Best: ${runBestStreak}`;
+}
+
+function savePersonalBest() {
+    const updatedPersonalBest = {
+        xp: Math.max(personalBest.xp, runXp),
+        bestStreak: Math.max(personalBest.bestStreak, runBestStreak)
+    };
+
+    if (
+        updatedPersonalBest.xp !== personalBest.xp ||
+        updatedPersonalBest.bestStreak !== personalBest.bestStreak
+    ) {
+        localStorage.setItem(PERSONAL_BEST_STORAGE_KEY, JSON.stringify(updatedPersonalBest));
+        personalBest = updatedPersonalBest;
+    }
+}
+
+function updateRunSummaryDisplays() {
+    const summary = `This run: ${runXp} XP • Best streak: ${runBestStreak} • Personal best: ${personalBest.xp} XP / ${personalBest.bestStreak} streak`;
+    document.getElementById('game-over-stats').textContent = summary;
+    document.getElementById('victory-stats').textContent = summary;
 }
 
 function updateHeartProgressDisplay() {
@@ -552,6 +747,7 @@ function updateHeartProgressDisplay() {
 function renderMistakeLog() {
     const list = document.getElementById('review-list');
     list.innerHTML = '';
+    document.getElementById('practice-mistakes-btn').hidden = mistakeLog.length === 0;
 
     if (!mistakeLog.length) {
         const empty = document.createElement('div');
@@ -589,6 +785,45 @@ function showReviewScreen(title, subtitle) {
     reviewSubtitle.textContent = subtitle;
     renderMistakeLog();
     showScreen('review-screen');
+}
+
+function startMistakePractice() {
+    if (mistakeLog.length === 0) {
+        return;
+    }
+
+    clearTimeout(defeatTimeout);
+    defeatTimeout = null;
+    if (hintMessageTimeout) {
+        clearTimeout(hintMessageTimeout);
+        hintMessageTimeout = null;
+    }
+
+    questions = mistakeLog.map((entry) => ({ ...entry.question, tier: entry.tier }));
+    window.questions = questions;
+    currentTier = questions[0].tier;
+    window.currentTier = currentTier;
+    currentQuestionIndex = 0;
+    pendingTier = null;
+    practiceMode = true;
+    practiceQuestionCount = questions.length;
+    redHearts = 3;
+    goldHearts = 0;
+    blackHearts = 0;
+    whiteHearts = 0;
+    currentStreak = 0;
+    runXp = 0;
+    runBestStreak = 0;
+    totalCorrectAnswers = 0;
+    heartProgressCount = 0;
+    isAnswerChecked = false;
+    selectedAnswer = null;
+    hasUsedHintForCurrentQuestion = false;
+
+    updateHeartProgressDisplay();
+    updateStatusDisplay();
+    showScreen('game-screen');
+    loadQuestion();
 }
 
 function showScreen(screenId) {
