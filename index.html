@@ -3,16 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Latvian Roguelite Learning</title>
+    <title>Integrācijas Ceļš</title>
     <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
 
 <div id="intro-overlay" class="intro-overlay" aria-live="polite">
     <div class="intro-content">
-        <h1 class="intro-title">Vārdu Ceļš</h1>
-        <p class="intro-subtitle">A Roguelite Journey Through the Latvian Tongue</p>
+        <h1 class="intro-title">Integrācijas Ceļš</h1>
+        <p class="intro-subtitle">The Road to Becoming Latvian</p>
         <p id="intro-rank-summary" class="player-rank-summary" data-testid="intro-rank"></p>
+        <div class="tier-picker" role="group" aria-label="Choose a starting tier">
+            <button type="button" class="tier-pill selected" data-testid="tier-option" data-tier="1" aria-pressed="true" onclick="selectStartingTier(1)">Tier 1</button>
+            <button type="button" class="tier-pill" data-testid="tier-option" data-tier="2" aria-pressed="false" onclick="selectStartingTier(2)">Tier 2</button>
+            <button type="button" class="tier-pill" data-testid="tier-option" data-tier="3" aria-pressed="false" onclick="selectStartingTier(3)">Tier 3</button>
+            <button type="button" class="tier-pill" data-testid="tier-option" data-tier="4" aria-pressed="false" onclick="selectStartingTier(4)">Tier 4 · Everyday Phrases</button>
+        </div>
         <button id="intro-button" class="intro-button">DESCEND</button>
     </div>
 </div>

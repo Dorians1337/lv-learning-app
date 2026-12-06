@@ -170,7 +170,7 @@ test('number shortcuts select answers and show distinct correct and incorrect st
   await expect(page.locator('.option-btn.is-wrong')).toHaveCount(1);
 });
 
-test('Enter dismisses the level-up modal and tier 3 completion shows victory', async ({ page }) => {
+test('Tier 3 advances to Tier 4 and completing Tier 4 shows victory', async ({ page }) => {
   await openGame(page);
 
   await page.evaluate(() => {
@@ -205,6 +205,28 @@ test('Enter dismisses the level-up modal and tier 3 completion shows victory', a
   );
   await page.locator('.option-btn').nth(correctOptionIndex).click();
   await page.locator('#check-action').click();
+
+  await expect(page.locator('#level-modal')).toHaveClass(/visible/);
+  await expect(page.locator('#level-modal-title')).toHaveText('Difficulty level 4 achieved');
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('tier-progress')).toHaveText('Tier 4 • 1/30');
+  await expect(page.locator('#target-word')).toHaveText('Es nesaprotu');
+
+  await page.evaluate(() => {
+    questions = [questions[0]];
+    window.questions = questions;
+    currentQuestionIndex = 0;
+    loadQuestion();
+  });
+  const tierFourCorrectIndex = await page.evaluate(() => {
+    const correct = window.questions[currentQuestionIndex].correct;
+    return Array.from(document.querySelectorAll('.option-btn')).findIndex((button) =>
+      button.textContent.replace(/^\d+\.\s*/, '') === correct
+    );
+  });
+  await page.locator('.option-btn').nth(tierFourCorrectIndex).click();
+  await page.getByTestId('check').click();
+
   await expect(page.locator('#victory-screen')).toHaveClass(/active/);
   await expect(page.locator('#review-screen')).not.toHaveClass(/active/);
   await expect(page.locator('#victory-stats')).toContainText('Personal best:');
@@ -333,7 +355,7 @@ test('segmented progress records answers and lifetime XP advances the Latvian ra
     'Ceļotājs', 'Ceļotājs',
     'Zinātājs', 'Zinātājs',
     'Vārdu Meistars', 'Vārdu Meistars',
-    'Valodas Leģenda'
+    'Īsts Latvietis'
   ]);
   await page.evaluate(() => {
     localStorage.setItem('lv-learning-personal-best', JSON.stringify({
@@ -376,6 +398,69 @@ test('segmented progress records answers and lifetime XP advances the Latvian ra
 
   await page.reload();
   await expect(page.getByTestId('intro-rank')).toHaveText('Rank: Ceļotājs • Lifetime XP: 250');
+});
+
+test('Tier 4 quick start answers a Latvian phrase and shows its usage tip', async ({ page }) => {
+  await page.goto('/?testMode=true');
+  await expect(page).toHaveTitle('Integrācijas Ceļš');
+  await expect(page.locator('.intro-title')).toHaveText('Integrācijas Ceļš');
+  await expect(page.locator('.intro-subtitle')).toHaveText('The Road to Becoming Latvian');
+  await expect(page.getByTestId('tier-option').nth(0)).toHaveAttribute('aria-pressed', 'true');
+
+  const tierFourOption = page.getByTestId('tier-option').filter({ hasText: 'Tier 4' });
+  await tierFourOption.click();
+  await expect(tierFourOption).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'DESCEND' }).click();
+
+  await expect(page.getByTestId('tier-progress')).toHaveText('Tier 4 • 1/30');
+  await expect(page.locator('#game-prompt')).toHaveText('What does this Latvian phrase mean?');
+  await expect(page.locator('#target-word')).toHaveText('Es nesaprotu');
+
+  const correctOptionIndex = await page.evaluate(() => {
+    const correct = window.questions[currentQuestionIndex].correct;
+    return Array.from(document.querySelectorAll('.option-btn')).findIndex((button) =>
+      button.textContent.replace(/^\d+\.\s*/, '') === correct
+    );
+  });
+  await page.locator('.option-btn').nth(correctOptionIndex).click();
+
+  await expect(page.locator('#feedback')).toContainText('Correct solution!');
+  await expect(page.locator('#grammar-tip')).toBeVisible();
+  await expect(page.locator('#grammar-tip')).toContainText('when you have not understood something');
+});
+
+test('intro title and Streak Shop stay within the viewport on narrow screens', async ({ page }) => {
+  const viewportWidth = 320;
+  await page.setViewportSize({ width: viewportWidth, height: 800 });
+  await page.goto('/?testMode=true');
+
+  const title = page.locator('.intro-title');
+  const titleBox = await title.boundingBox();
+  expect(titleBox).not.toBeNull();
+  expect(titleBox.x).toBeGreaterThanOrEqual(0);
+  expect(titleBox.x + titleBox.width).toBeLessThanOrEqual(viewportWidth);
+  const titleWidths = await title.evaluate((element) => ({
+    content: element.clientWidth,
+    text: element.scrollWidth
+  }));
+  expect(titleWidths.text).toBeLessThanOrEqual(titleWidths.content);
+
+  await page.getByRole('button', { name: 'DESCEND' }).click();
+  const shop = page.locator('.streak-shop');
+  const header = page.locator('.header-status');
+  const shopBox = await shop.boundingBox();
+  const headerBox = await header.boundingBox();
+  expect(shopBox).not.toBeNull();
+  expect(headerBox).not.toBeNull();
+
+  for (const button of await shop.locator('.shop-btn').all()) {
+    const buttonBox = await button.boundingBox();
+    expect(buttonBox).not.toBeNull();
+    expect(buttonBox.x).toBeGreaterThanOrEqual(shopBox.x);
+    expect(buttonBox.x + buttonBox.width).toBeLessThanOrEqual(shopBox.x + shopBox.width);
+    expect(buttonBox.x).toBeGreaterThanOrEqual(headerBox.x);
+    expect(buttonBox.x + buttonBox.width).toBeLessThanOrEqual(headerBox.x + headerBox.width);
+  }
 });
 
 test('black heart cracks into a white heart and the white heart is destroyed on the next wrong answer', async ({ page }) => {

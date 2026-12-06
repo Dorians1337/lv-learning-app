@@ -25,6 +25,7 @@ let questions = [];
 let defeatTimeout = null;
 let personalBest = loadPersonalBest();
 let currentTier = 1;
+let selectedStartTier = 1;
 let pendingTier = null;
 let currentQuestionIndex = 0;
 let runXp = 0;
@@ -142,7 +143,7 @@ function initIntroFlow() {
 function initGame() {
     clearTimeout(defeatTimeout);
     defeatTimeout = null;
-    currentTier = 1;
+    currentTier = selectedStartTier;
     pendingTier = null;
     practiceMode = false;
     practiceQuestionCount = 0;
@@ -251,6 +252,19 @@ function getTierQuestions(tier) {
     return testMode ? tierQuestions : shuffleArray(tierQuestions);
 }
 
+function selectStartingTier(tier) {
+    if (!Number.isInteger(tier) || !Object.prototype.hasOwnProperty.call(tieredQuestions, tier)) {
+        throw new Error(`Unknown starting tier: ${tier}`);
+    }
+
+    selectedStartTier = tier;
+    document.querySelectorAll('.tier-pill').forEach((button) => {
+        const isSelected = Number(button.dataset.tier) === tier;
+        button.classList.toggle('selected', isSelected);
+        button.setAttribute('aria-pressed', String(isSelected));
+    });
+}
+
 function loadQuestion() {
     updateProgressSegments();
     updateRunStatsDisplay();
@@ -267,7 +281,7 @@ function loadQuestion() {
             return;
         }
 
-        if (currentTier >= 3) {
+        if (currentTier >= 4) {
             updateRunSummaryDisplays();
             showScreen('victory-screen');
             return;
@@ -757,7 +771,7 @@ function updateProgressSegments() {
 }
 
 function getRankForXp(totalXp) {
-    if (totalXp >= 3000) return 'Valodas Leģenda';
+    if (totalXp >= 3000) return 'Īsts Latvietis';
     if (totalXp >= 1500) return 'Vārdu Meistars';
     if (totalXp >= 750) return 'Zinātājs';
     if (totalXp >= 250) return 'Ceļotājs';

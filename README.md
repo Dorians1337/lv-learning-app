@@ -1,8 +1,8 @@
 # [![Playwright Tests](https://github.com/Dorians1337/lv-learning-app/actions/workflows/playwright.yml/badge.svg?branch=main)](https://github.com/Dorians1337/lv-learning-app/actions/workflows/playwright.yml)
 
-# 🎭 Latvian Roguelite Learning Web Game + Playwright Automation Framework
+# 🎭 Integrācijas Ceļš — Everyday Latvian Learning & Exam Prep
 
-A polished, browser-based Latvian language learning game built with a roguelite structure, featuring automated end-to-end testing verification via Playwright.
+A browser-based Latvian learning game for real-life integration and exam preparation. Progress from beginner vocabulary through grammar and sentence building to Tier 4's practical Everyday Latvian Phrases, with Playwright end-to-end testing.
 
 🔗 **Live Game Demo:**  https://dorians1337.github.io/lv-learning-app/
 
@@ -10,7 +10,7 @@ A polished, browser-based Latvian language learning game built with a roguelite 
 
 ## 🚀 Core Features
 
-- **Gamified Progression:** Multi-tier vocabulary and grammar progression loops (from basic spelling traps to advanced fill-in-the-blanks).
+- **Gamified Progression:** Four tiers from beginner vocabulary and grammar to sentence building and Tier 4 Everyday Latvian Phrases for daily life in Latvia.
 - **Game Economy & Risk Management:** Dynamic heart counters (❤️🖤💛🤍) acting as both health shields and hints currency.
 - **Smart Hint System:** Deducts currency to randomly eliminate wrong options based on strict business logic constraints.
 - **Word-Bank Sentence Builder:** Arrange Latvian word tiles into complete sentences, with grammar tips for extra context.

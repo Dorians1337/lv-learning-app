@@ -78,17 +78,19 @@ body::before {
     position: relative;
     z-index: 1;
     text-align: center;
-    padding: 36px 30px 28px;
+    box-sizing: border-box;
+    padding: 36px clamp(16px, 4vw, 30px) 28px;
     max-width: 760px;
-    width: min(88vw, 760px);
+    width: min(92vw, 760px);
     text-shadow: 0 4px 18px rgba(0,0,0,0.4);
 }
 .intro-title {
     margin: 0;
     font-family: Georgia, 'Times New Roman', serif;
-    font-size: clamp(3.2rem, 8vw, 7rem);
-    line-height: 0.9;
-    letter-spacing: 0.12em;
+    max-width: 100%;
+    font-size: clamp(2.2rem, 5.8vw, 4.6rem);
+    line-height: 1.13;
+    letter-spacing: 0.06em;
     font-weight: 700;
     text-transform: uppercase;
     color: #f1e8d8;
@@ -108,6 +110,35 @@ body::before {
     font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.04em;
+}
+.tier-picker {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    max-width: 100%;
+    margin: 0 auto 24px;
+}
+.tier-pill {
+    box-sizing: border-box;
+    border: 1px solid rgba(122, 209, 255, 0.24);
+    border-radius: 999px;
+    padding: 8px 13px;
+    background: rgba(31, 45, 53, 0.82);
+    color: var(--text-soft);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.tier-pill:hover {
+    border-color: rgba(240, 214, 146, 0.62);
+}
+.tier-pill.selected {
+    border-color: var(--gold-soft);
+    background: rgba(167, 134, 67, 0.24);
+    color: #fff4d6;
 }
 .intro-button {
     appearance: none;
@@ -146,6 +177,7 @@ body::before {
     justify-content: space-between;
     align-items: center;
     width: 100%;
+    max-width: 100%;
     box-sizing: border-box;
     margin-bottom: 12px;
     background: rgba(23, 35, 41, 0.9);
@@ -164,6 +196,7 @@ body::before {
     display: flex;
     align-items: center;
     gap: 12px;
+    min-width: 0;
     white-space: nowrap;
 }
 .hearts {
@@ -190,8 +223,10 @@ body::before {
     border: 1px solid rgba(122, 209, 255, 0.18);
     border-radius: 14px;
     padding: 8px 10px;
-    min-width: 150px;
-    flex-shrink: 0;
+    width: 150px;
+    max-width: 100%;
+    min-width: 0;
+    flex: 0 1 150px;
     box-shadow: 0 8px 18px rgba(0,0,0,0.16), inset 0 1px 0 rgba(255,255,255,0.03);
 }
 .shop-label {
@@ -203,8 +238,10 @@ body::before {
     opacity: 0.8;
 }
 .shop-btn {
+    display: block;
     box-sizing: border-box;
     width: 100%;
+    max-width: 100%;
     padding: 9px 10px;
     border-radius: 10px;
     border: 1px solid rgba(240, 214, 146, 0.72);
@@ -212,6 +249,7 @@ body::before {
     color: #f7f4ec;
     font-weight: 700;
     font-size: 13px;
+    white-space: normal;
     cursor: pointer;
     transition: transform 0.15s ease, opacity 0.2s ease, box-shadow 0.15s ease;
     box-shadow: 0 6px 10px rgba(0,0,0,0.16);
@@ -254,7 +292,7 @@ body::before {
 }
 .tier-progress-label {
     width: 100%;
-    margin: 0 0 5px;
+    margin: 0 0 8px;
     color: var(--text-muted);
     font-size: 12px;
     font-weight: 700;
@@ -747,27 +785,39 @@ body::before {
     .status-right {
         width: 100%;
         justify-content: space-between;
+        box-sizing: border-box;
     }
 }
 
 @media (max-width: 420px) {
     .status-right {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 34px;
         gap: 5px;
     }
     .streak-counter {
+        grid-column: 1;
         font-size: 14px;
     }
     .sound-toggle {
+        grid-column: 2;
         width: 34px;
         height: 34px;
         flex-shrink: 0;
     }
     .streak-shop {
-        min-width: 118px;
+        grid-column: 1 / -1;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
         padding: 6px;
     }
     .shop-btn {
         padding: 7px 5px;
         font-size: 11px;
+    }
+    .intro-title {
+        font-size: clamp(1.65rem, 7.5vw, 2.1rem);
+        letter-spacing: 0.035em;
     }
 }
