@@ -66,10 +66,17 @@ test('game opens and exposes the stage 1 question pool', async ({ page }) => {
   expect(firstQuestion.firstCorrect).toBe('Sveiki');
   expect(firstQuestion.firstOptions).toEqual(['Sveķi', 'Sveiki', 'Sveikī', 'Sveikii']);
   expect(firstQuestion.visibleOptions).toEqual(firstQuestion.firstOptions);
+  await expect(page.getByTestId('progress-segment')).toHaveCount(36);
+  await expect(page.getByTestId('progress-segment').first()).toHaveClass(/is-active/);
+  await expect(page.locator('.header-status #tier-progress')).toHaveCount(0);
 });
 
-test('header tracks tier progress, XP, streak bonus, and grammar tips', async ({ page }) => {
+test('footer tracks tier progress, XP, streak bonus, and grammar tips', async ({ page }) => {
   await openGame(page);
+  await expect(page.locator('.header-status').getByTestId('xp-display')).toHaveCount(0);
+  await expect(page.locator('.footer-status').getByTestId('xp-display')).toBeVisible();
+  await expect(page.locator('.footer-status').getByTestId('best-streak')).toBeVisible();
+  await expect(page.locator('.footer-status').getByTestId('heart-progress')).toBeVisible();
   await expect(page.getByTestId('tier-progress')).toHaveText('Tier 1 • 1/36');
 
   await page.evaluate(() => {
@@ -177,6 +184,10 @@ test('Enter dismisses the level-up modal and tier 3 completion shows victory', a
   await page.keyboard.press('Enter');
   await expect(page.locator('#level-modal')).not.toHaveClass(/visible/);
   await expect(page.locator('#game-screen')).toHaveClass(/active/);
+  const tierQuestionCount = await page.evaluate(() => questions.length);
+  expect(tierQuestionCount).toBeGreaterThan(40);
+  await expect(page.getByTestId('progress-segment')).toHaveCount(tierQuestionCount);
+  await expect(page.locator('#progress')).toHaveClass(/is-compact/);
 
   await page.evaluate(() => {
     currentTier = 3;
@@ -197,6 +208,8 @@ test('Enter dismisses the level-up modal and tier 3 completion shows victory', a
   await expect(page.locator('#victory-screen')).toHaveClass(/active/);
   await expect(page.locator('#review-screen')).not.toHaveClass(/active/);
   await expect(page.locator('#victory-stats')).toContainText('Personal best:');
+  await expect(page.locator('#victory-stats')).toContainText('Rank:');
+  await expect(page.locator('#victory-stats')).toContainText('Lifetime XP:');
 });
 
 test('Practice Mistakes starts a mini-run containing only missed questions', async ({ page }) => {
@@ -308,6 +321,61 @@ test('word-bank HINT removes an unused distractor tile', async ({ page }) => {
   expect(removed).toHaveLength(1);
   expect(distractors).toContain(removed[0]);
   await expect(page.locator('#feedback')).toContainText('one distractor tile removed.');
+});
+
+test('segmented progress records answers and lifetime XP advances the Latvian rank', async ({ page }) => {
+  await page.goto('/?testMode=true');
+  const rankThresholds = await page.evaluate(() =>
+    [0, 249, 250, 749, 750, 1499, 1500, 2999, 3000].map(getRankForXp)
+  );
+  expect(rankThresholds).toEqual([
+    'Iesācējs', 'Iesācējs',
+    'Ceļotājs', 'Ceļotājs',
+    'Zinātājs', 'Zinātājs',
+    'Vārdu Meistars', 'Vārdu Meistars',
+    'Valodas Leģenda'
+  ]);
+  await page.evaluate(() => {
+    localStorage.setItem('lv-learning-personal-best', JSON.stringify({
+      xp: 0,
+      bestStreak: 0,
+      lifetimeXp: 240
+    }));
+  });
+  await page.reload();
+  await expect(page.getByTestId('intro-rank')).toHaveText('Rank: Iesācējs • Lifetime XP: 240');
+  await page.getByRole('button', { name: 'DESCEND' }).click();
+
+  const correctOptionIndex = await page.evaluate(() => {
+    const correct = window.questions[currentQuestionIndex].correct;
+    return Array.from(document.querySelectorAll('.option-btn')).findIndex((button) =>
+      button.textContent.replace(/^\d+\.\s*/, '') === correct
+    );
+  });
+  const segments = page.getByTestId('progress-segment');
+  await page.locator('.option-btn').nth(correctOptionIndex).click();
+  await expect(segments.nth(0)).toHaveClass(/is-correct/);
+  await expect(page.getByTestId('xp-display')).toHaveText('✨ XP: 10');
+  await expect(page.getByTestId('intro-rank')).toHaveText('Rank: Ceļotājs • Lifetime XP: 250');
+
+  await page.getByTestId('check').click();
+  await expect(segments.nth(1)).toHaveClass(/is-active/);
+  const wrongOptionIndex = await page.evaluate(() => {
+    const correct = window.questions[currentQuestionIndex].correct;
+    return Array.from(document.querySelectorAll('.option-btn')).findIndex((button) =>
+      button.textContent.replace(/^\d+\.\s*/, '') !== correct
+    );
+  });
+  await page.locator('.option-btn').nth(wrongOptionIndex).click();
+  await expect(segments.nth(1)).toHaveClass(/is-wrong/);
+
+  const savedLifetimeXp = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('lv-learning-personal-best')).lifetimeXp
+  );
+  expect(savedLifetimeXp).toBe(250);
+
+  await page.reload();
+  await expect(page.getByTestId('intro-rank')).toHaveText('Rank: Ceļotājs • Lifetime XP: 250');
 });
 
 test('black heart cracks into a white heart and the white heart is destroyed on the next wrong answer', async ({ page }) => {

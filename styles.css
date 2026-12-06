@@ -95,12 +95,19 @@ body::before {
     text-shadow: 0 0 24px rgba(201, 169, 107, 0.12), 0 8px 30px rgba(0,0,0,0.5);
 }
 .intro-subtitle {
-    margin: 18px 0 30px;
+    margin: 18px 0 14px;
     font-size: clamp(0.8rem, 1.5vw, 1.2rem);
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: rgba(225, 218, 203, 0.82);
     font-weight: 500;
+}
+.player-rank-summary {
+    margin: 0 0 24px;
+    color: var(--gold-soft);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
 }
 .intro-button {
     appearance: none;
@@ -139,6 +146,7 @@ body::before {
     justify-content: space-between;
     align-items: center;
     width: 100%;
+    box-sizing: border-box;
     margin-bottom: 12px;
     background: rgba(23, 35, 41, 0.9);
     border: 1px solid rgba(122, 209, 255, 0.24);
@@ -150,27 +158,13 @@ body::before {
     display: flex;
     align-items: center;
     gap: 12px;
-    min-width: 0;
-}
-.run-stats {
-    display: grid;
-    gap: 4px;
-    color: var(--text-soft);
-    font-size: 12px;
-    font-weight: 700;
-    text-align: left;
     white-space: nowrap;
-}
-.run-stats-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    color: var(--gold-soft);
 }
 .status-right {
     display: flex;
     align-items: center;
     gap: 12px;
+    white-space: nowrap;
 }
 .hearts {
     color: var(--red);
@@ -179,19 +173,25 @@ body::before {
     display: flex;
     gap: 6px;
     align-items: center;
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 .streak-counter {
     color: var(--gold-soft);
     font-weight: 700;
     font-size: 18px;
     letter-spacing: 0.04em;
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 .streak-shop {
+    box-sizing: border-box;
     background: rgba(31, 45, 52, 0.9);
     border: 1px solid rgba(122, 209, 255, 0.18);
     border-radius: 14px;
     padding: 8px 10px;
     min-width: 150px;
+    flex-shrink: 0;
     box-shadow: 0 8px 18px rgba(0,0,0,0.16), inset 0 1px 0 rgba(255,255,255,0.03);
 }
 .shop-label {
@@ -203,6 +203,7 @@ body::before {
     opacity: 0.8;
 }
 .shop-btn {
+    box-sizing: border-box;
     width: 100%;
     padding: 9px 10px;
     border-radius: 10px;
@@ -251,21 +252,50 @@ body::before {
     opacity: 0.45;
     cursor: not-allowed;
 }
-.progress-bar {
+.tier-progress-label {
     width: 100%;
+    margin: 0 0 5px;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: left;
+}
+.progress-bar {
+    display: flex;
+    gap: 2px;
+    width: 100%;
+    height: 14px;
+    box-sizing: border-box;
+    padding: 2px;
     background: rgba(38, 52, 59, 0.9);
     border: 1px solid rgba(122, 209, 255, 0.22);
-    height: 14px;
     border-radius: 8px;
     margin-bottom: 12px;
     overflow: hidden;
     box-shadow: inset 0 1px 3px rgba(0,0,0,0.32);
 }
-.progress {
-    width: 0%;
-    background: linear-gradient(90deg, #70b98a, #8ec8a3);
+.progress-bar.is-compact {
+    gap: 1px;
+}
+.progress-segment {
+    flex: 1 1 0;
+    min-width: 0;
     height: 100%;
-    transition: width 0.3s;
+    box-sizing: border-box;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    background: rgba(10, 18, 22, 0.52);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.progress-segment.is-active {
+    border-color: rgba(240, 214, 146, 0.72);
+    box-shadow: inset 0 0 0 1px rgba(240, 214, 146, 0.16);
+}
+.progress-segment.is-correct {
+    background: linear-gradient(90deg, #70b98a, #8ec8a3);
+}
+.progress-segment.is-wrong {
+    background: linear-gradient(90deg, #b94f4d, #e06b63);
 }
 .prompt {
     font-size: clamp(18px, 2vw, 26px);
@@ -296,14 +326,15 @@ body::before {
     max-width: 90%;
 }
 .heart-progress {
-    display: inline-block;
-    margin: 0 auto 20px;
+    display: block;
+    margin: 0 auto;
     border-radius: 999px;
     padding: 6px 12px;
     font-size: 13px;
     color: var(--gold-soft);
     font-weight: 700;
     letter-spacing: 0.04em;
+    text-align: center;
 }
 .options-container {
     display: grid;
@@ -435,9 +466,23 @@ body::before {
 }
 .footer-status {
     width: 100%;
-    display: flex;
-    justify-content: center;
-    margin: 2px 0 6px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0 8px;
+}
+.footer-stat {
+    color: var(--gold-soft);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.footer-stat-left {
+    text-align: left;
+}
+.footer-stat-right {
+    text-align: right;
 }
 .btn {
     padding: clamp(10px, 1.8vw, 14px) clamp(14px, 3vw, 22px);
@@ -695,9 +740,34 @@ body::before {
     .header-status {
         flex-wrap: wrap;
     }
-    .header-left,
+    .header-left {
+        width: 100%;
+        justify-content: flex-start;
+    }
     .status-right {
         width: 100%;
         justify-content: space-between;
+    }
+}
+
+@media (max-width: 420px) {
+    .status-right {
+        gap: 5px;
+    }
+    .streak-counter {
+        font-size: 14px;
+    }
+    .sound-toggle {
+        width: 34px;
+        height: 34px;
+        flex-shrink: 0;
+    }
+    .streak-shop {
+        min-width: 118px;
+        padding: 6px;
+    }
+    .shop-btn {
+        padding: 7px 5px;
+        font-size: 11px;
     }
 }

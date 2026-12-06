@@ -2,7 +2,7 @@ const testMode = new URLSearchParams(window.location.search).get('testMode') ===
 const PERSONAL_BEST_STORAGE_KEY = 'lv-learning-personal-best';
 
 function loadPersonalBest() {
-    const storedStats = JSON.parse(localStorage.getItem(PERSONAL_BEST_STORAGE_KEY) || '{"xp":0,"bestStreak":0}');
+    const storedStats = JSON.parse(localStorage.getItem(PERSONAL_BEST_STORAGE_KEY) || '{"xp":0,"bestStreak":0,"lifetimeXp":0}');
     if (
         !storedStats ||
         !Number.isSafeInteger(storedStats.xp) ||
@@ -13,7 +13,12 @@ function loadPersonalBest() {
         throw new Error('Stored personal best stats are invalid.');
     }
 
-    return storedStats;
+    const lifetimeXp = storedStats.lifetimeXp === undefined ? storedStats.xp : storedStats.lifetimeXp;
+    if (!Number.isSafeInteger(lifetimeXp) || lifetimeXp < 0) {
+        throw new Error('Stored lifetime XP is invalid.');
+    }
+
+    return { ...storedStats, lifetimeXp };
 }
 
 let questions = [];
@@ -24,6 +29,8 @@ let pendingTier = null;
 let currentQuestionIndex = 0;
 let runXp = 0;
 let runBestStreak = 0;
+let questionResults = [];
+let progressQuestionPool = null;
 let practiceMode = false;
 let practiceQuestionCount = 0;
 let selectedAnswer = null;
@@ -113,6 +120,8 @@ function initIntroFlow() {
     const introOverlay = document.getElementById('intro-overlay');
     const introButton = document.getElementById('intro-button');
     const soundToggle = document.getElementById('sound-toggle');
+
+    updateIntroRankDisplay();
 
     if (soundToggle) {
         soundToggle.addEventListener('click', () => {
@@ -243,6 +252,7 @@ function getTierQuestions(tier) {
 }
 
 function loadQuestion() {
+    updateProgressSegments();
     updateRunStatsDisplay();
 
     if (currentQuestionIndex >= questions.length) {
@@ -326,8 +336,6 @@ function loadQuestion() {
         }
     }
 
-    const progressPercent = (currentQuestionIndex / questions.length) * 100;
-    document.getElementById('progress').style.width = `${progressPercent}%`;
 }
 
 function initializeWordBank(question) {
@@ -581,6 +589,7 @@ function checkAnswer() {
     }
 
     if (selectedAnswer === q.correct) {
+        questionResults[currentQuestionIndex] = 'correct';
         feedbackDiv.className = 'feedback correct';
         soundManager.play('correct');
         heartProgressCount++;
@@ -589,7 +598,7 @@ function checkAnswer() {
         runXp += xpEarned;
         currentStreak++;
         runBestStreak = Math.max(runBestStreak, currentStreak);
-        savePersonalBest();
+        savePersonalBest(xpEarned);
         totalCorrectAnswers++;
 
         if (heartProgressCount >= 10) {
@@ -608,6 +617,7 @@ function checkAnswer() {
             feedbackDiv.textContent = `✓ Correct solution! +${xpEarned} XP`;
         }
     } else {
+        questionResults[currentQuestionIndex] = 'wrong';
         const mistakeEntry = {
             tier: q.tier || currentTier,
             prompt: q.prompt,
@@ -661,6 +671,7 @@ function checkAnswer() {
         }
     }
 
+    updateProgressSegments();
     const grammarTip = document.getElementById('grammar-tip');
     grammarTip.textContent = q.tip || '';
     grammarTip.hidden = !q.tip;
@@ -719,23 +730,62 @@ function updateRunStatsDisplay() {
     document.getElementById('best-streak-display').textContent = `🏆 Best: ${runBestStreak}`;
 }
 
-function savePersonalBest() {
-    const updatedPersonalBest = {
-        xp: Math.max(personalBest.xp, runXp),
-        bestStreak: Math.max(personalBest.bestStreak, runBestStreak)
-    };
+function updateProgressSegments() {
+    const progressBar = document.getElementById('progress');
+    if (progressQuestionPool !== questions) {
+        progressQuestionPool = questions;
+        questionResults = Array(questions.length).fill(null);
+        progressBar.innerHTML = '';
+        progressBar.classList.toggle('is-compact', questions.length > 40);
 
-    if (
-        updatedPersonalBest.xp !== personalBest.xp ||
-        updatedPersonalBest.bestStreak !== personalBest.bestStreak
-    ) {
-        localStorage.setItem(PERSONAL_BEST_STORAGE_KEY, JSON.stringify(updatedPersonalBest));
-        personalBest = updatedPersonalBest;
+        questions.forEach((question, index) => {
+            const segment = document.createElement('div');
+            segment.className = 'progress-segment';
+            segment.dataset.testid = 'progress-segment';
+            segment.dataset.questionIndex = index;
+            segment.setAttribute('aria-label', `Question ${index + 1}`);
+            progressBar.appendChild(segment);
+        });
+    }
+
+    progressBar.querySelectorAll('.progress-segment').forEach((segment, index) => {
+        const result = questionResults[index];
+        segment.classList.toggle('is-correct', result === 'correct');
+        segment.classList.toggle('is-wrong', result === 'wrong');
+        segment.classList.toggle('is-active', index === currentQuestionIndex && result === null);
+    });
+}
+
+function getRankForXp(totalXp) {
+    if (totalXp >= 3000) return 'Valodas Leģenda';
+    if (totalXp >= 1500) return 'Vārdu Meistars';
+    if (totalXp >= 750) return 'Zinātājs';
+    if (totalXp >= 250) return 'Ceļotājs';
+    return 'Iesācējs';
+}
+
+function updateIntroRankDisplay() {
+    const rankSummary = document.getElementById('intro-rank-summary');
+    if (rankSummary) {
+        rankSummary.textContent = `Rank: ${getRankForXp(personalBest.lifetimeXp)} • Lifetime XP: ${personalBest.lifetimeXp}`;
     }
 }
 
+function savePersonalBest(xpEarned) {
+    const updatedPersonalBest = {
+        xp: Math.max(personalBest.xp, runXp),
+        bestStreak: Math.max(personalBest.bestStreak, runBestStreak),
+        lifetimeXp: personalBest.lifetimeXp + xpEarned
+    };
+
+    localStorage.setItem(PERSONAL_BEST_STORAGE_KEY, JSON.stringify(updatedPersonalBest));
+    personalBest = updatedPersonalBest;
+    updateIntroRankDisplay();
+}
+
 function updateRunSummaryDisplays() {
-    const summary = `This run: ${runXp} XP • Best streak: ${runBestStreak} • Personal best: ${personalBest.xp} XP / ${personalBest.bestStreak} streak`;
+    const rank = getRankForXp(personalBest.lifetimeXp);
+    const summary = `This run: ${runXp} XP • Best streak: ${runBestStreak} • Personal best: ${personalBest.xp} XP / ${personalBest.bestStreak} streak • Rank: ${rank} • Lifetime XP: ${personalBest.lifetimeXp}`;
     document.getElementById('game-over-stats').textContent = summary;
     document.getElementById('victory-stats').textContent = summary;
 }
