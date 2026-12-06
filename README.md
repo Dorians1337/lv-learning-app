@@ -1,3 +1,5 @@
+# [![Playwright Tests](https://github.com/Dorians1337/lv-learning-app/actions/workflows/playwright.yml/badge.svg?branch=main)](https://github.com/Dorians1337/lv-learning-app/actions/workflows/playwright.yml)
+
 # 🎭 Latvian Roguelite Learning Web Game + Playwright Automation Framework
 
 A polished, browser-based Latvian language learning game built with a roguelite structure, featuring automated end-to-end testing verification via Playwright.
@@ -11,7 +13,9 @@ A polished, browser-based Latvian language learning game built with a roguelite 
 - **Gamified Progression:** Multi-tier vocabulary and grammar progression loops (from basic spelling traps to advanced fill-in-the-blanks).
 - **Game Economy & Risk Management:** Dynamic heart counters (❤️🖤💛🤍) acting as both health shields and hints currency.
 - **Smart Hint System:** Deducts currency to randomly eliminate wrong options based on strict business logic constraints.
-- **Mistake Review Engine:** Post-defeat logs that allow users to study their mistakes for enhanced educational memory retention.
+- **Word-Bank Sentence Builder:** Arrange Latvian word tiles into complete sentences, with grammar tips for extra context.
+- **XP & Personal Bests:** Earn XP for correct answers and track your best XP and streak across runs.
+- **Practice Mistakes:** Review missed questions and replay them in a dedicated mini-run.
 
 ## 🛠️ Automation & Testing Suite (Playwright)
 

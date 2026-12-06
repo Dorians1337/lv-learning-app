@@ -62,7 +62,7 @@ test('game opens and exposes the stage 1 question pool', async ({ page }) => {
 
   expect(firstQuestion.currentTier).toBe(1);
   expect(firstQuestion.questionsLength).toBeGreaterThan(0);
-  expect(firstQuestion.firstPrompt).toBe("Select the correct spelling for 'Hello':");
+  expect(firstQuestion.firstPrompt).toBe('Select the correct Latvian spelling:');
   expect(firstQuestion.firstCorrect).toBe('Sveiki');
   expect(firstQuestion.firstOptions).toEqual(['Sveķi', 'Sveiki', 'Sveikī', 'Sveikii']);
   expect(firstQuestion.visibleOptions).toEqual(firstQuestion.firstOptions);
