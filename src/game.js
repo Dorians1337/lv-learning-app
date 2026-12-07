@@ -253,7 +253,7 @@ function continueAfterLevelUp() {
         return;
     }
 
-    blackHearts = Math.min(blackHearts + 1, 3);
+    blackHearts++;
     hideLevelModal();
     currentTier = pendingTier;
     pendingTier = null;
@@ -691,9 +691,7 @@ function checkAnswer() {
 
         if (heartProgressCount >= 10) {
             heartProgressCount = 0;
-            if (redHearts < 5) {
-                redHearts++;
-            }
+            redHearts++;
         }
 
         if (q.isHard) {
@@ -784,7 +782,7 @@ function buyGoldHeart() {
 }
 
 function buyBlackHeart() {
-    if (redHearts < 2 || blackHearts >= 3) {
+    if (redHearts < 2) {
         if (redHearts < 2) {
             showTemporaryFeedback('Not enough red hearts!', 'wrong');
         }
@@ -798,16 +796,43 @@ function buyBlackHeart() {
 }
 
 function updateStatusDisplay() {
-    const redText = '❤️'.repeat(Math.max(redHearts, 0));
-    const visibleGoldHearts = Math.max(goldHearts, 0);
-    const goldText = visibleGoldHearts > 5 ? `💛×${visibleGoldHearts}` : '💛'.repeat(visibleGoldHearts);
-    const blackText = '🖤'.repeat(Math.max(blackHearts, 0));
-    const whiteText = '🤍'.repeat(Math.max(whiteHearts, 0));
-    document.getElementById('hearts-display').textContent = redText + goldText + blackText + whiteText;
+    const heartGroups = [
+        { type: 'red', symbol: '❤️', count: redHearts },
+        { type: 'gold', symbol: '💛', count: goldHearts },
+        { type: 'black', symbol: '🖤', count: blackHearts },
+        { type: 'white', symbol: '🤍', count: whiteHearts }
+    ];
+    const heartsDisplay = document.getElementById('hearts-display');
+    heartsDisplay.replaceChildren();
+    heartGroups.forEach(({ type, symbol, count }) => {
+        if (count <= 0) return;
+
+        const row = document.createElement('span');
+        row.className = `heart-row heart-row-${type}`;
+        row.dataset.testid = `heart-row-${type}`;
+
+        const heartIcon = document.createElement('span');
+        heartIcon.className = 'heart-row-icon';
+        heartIcon.textContent = symbol;
+        row.appendChild(heartIcon);
+
+        if (count <= 5) {
+            for (let index = 1; index < count; index++) {
+                row.appendChild(heartIcon.cloneNode(true));
+            }
+        } else {
+            const countLabel = document.createElement('span');
+            countLabel.className = 'heart-row-count';
+            countLabel.textContent = `× ${count}`;
+            row.append(document.createTextNode(' '), countLabel);
+        }
+
+        heartsDisplay.appendChild(row);
+    });
     updateActionLabels();
     document.getElementById('hint-action').disabled = !canUseHint();
     document.getElementById('shop-btn').disabled = currentStreak < 3;
-    document.getElementById('black-shop-btn').disabled = redHearts < 2 || blackHearts >= 3;
+    document.getElementById('black-shop-btn').disabled = redHearts < 2;
     document.getElementById('streak-display').textContent = `🔥 Streak: ${currentStreak}`;
     updateRunStatsDisplay();
 }

@@ -173,7 +173,8 @@ test('player can buy more than three gold hearts and the display stays within 32
   }
 
   expect(await page.evaluate(() => goldHearts)).toBe(6);
-  await expect(page.locator('#hearts-display')).toHaveText('❤️❤️❤️💛×6');
+  await expect(page.getByTestId('heart-row-red')).toHaveText('❤️❤️❤️');
+  await expect(page.getByTestId('heart-row-gold')).toHaveText('💛 × 6');
   await expect(page.locator('#shop-btn')).toBeDisabled();
 
   const headerBox = await page.locator('.header-status').boundingBox();
@@ -182,6 +183,92 @@ test('player can buy more than three gold hearts and the display stays within 32
   expect(heartsBox).not.toBeNull();
   expect(heartsBox.x).toBeGreaterThanOrEqual(headerBox.x);
   expect(heartsBox.x + heartsBox.width).toBeLessThanOrEqual(headerBox.x + headerBox.width);
+});
+
+test('heart rows appear only when active and switch to counters above five', async ({ page }) => {
+  await openGame(page);
+  const heartTypes = [
+    { type: 'red', symbol: '❤️' },
+    { type: 'gold', symbol: '💛' },
+    { type: 'black', symbol: '🖤' },
+    { type: 'white', symbol: '🤍' }
+  ];
+
+  for (const count of [0, 1, 2, 3, 4, 5, 6, 10]) {
+    await page.evaluate((heartCount) => {
+      redHearts = heartCount;
+      goldHearts = heartCount;
+      blackHearts = heartCount;
+      whiteHearts = heartCount;
+      updateStatusDisplay();
+    }, count);
+
+    const expectedRows = count === 0
+      ? []
+      : heartTypes.map(({ type }) => `heart-row-${type}`);
+    expect(await page.locator('#hearts-display').evaluate((element) =>
+      Array.from(element.children, (row) => row.dataset.testid)
+    )).toEqual(expectedRows);
+
+    for (const { type, symbol } of heartTypes) {
+      const row = page.getByTestId(`heart-row-${type}`);
+      if (count === 0) {
+        await expect(row).toHaveCount(0);
+      } else {
+        await expect(row).toHaveText(count <= 5 ? symbol.repeat(count) : `${symbol} × ${count}`);
+      }
+    }
+  }
+});
+
+test('all heart types can stack above five without caps', async ({ page }) => {
+  await openGame(page);
+  await page.evaluate(() => {
+    redHearts = 5;
+    heartProgressCount = 9;
+    updateStatusDisplay();
+  });
+  await page.locator('.option-btn').first().click();
+  expect(await page.evaluate(() => redHearts)).toBe(6);
+
+  await page.evaluate(() => {
+    redHearts = 20;
+    goldHearts = 0;
+    blackHearts = 0;
+    whiteHearts = 0;
+    currentStreak = 18;
+    updateStatusDisplay();
+  });
+
+  for (let index = 0; index < 6; index++) {
+    await expect(page.getByTestId('shop-black')).toBeEnabled();
+    await page.getByTestId('shop-black').click();
+  }
+  expect(await page.evaluate(() => ({ redHearts, blackHearts }))).toEqual({
+    redHearts: 8,
+    blackHearts: 6
+  });
+
+  for (let index = 0; index < 6; index++) {
+    await expect(page.getByTestId('shop-gold')).toBeEnabled();
+    await page.getByTestId('shop-gold').click();
+  }
+  expect(await page.evaluate(() => goldHearts)).toBe(6);
+
+  await page.getByTestId('check').click();
+  for (let index = 0; index < 6; index++) {
+    await page.locator('.option-btn').nth(1).click();
+    if (index < 5) {
+      await page.getByTestId('check').click();
+    }
+  }
+
+  expect(await page.evaluate(() => ({ redHearts, goldHearts, blackHearts, whiteHearts }))).toEqual({
+    redHearts: 8,
+    goldHearts: 6,
+    blackHearts: 0,
+    whiteHearts: 6
+  });
 });
 
 test('yellow heart hint removes one wrong option', async ({ page }) => {
@@ -557,7 +644,22 @@ test('intro title and Heart Shop stay within the viewport on narrow screens', as
     }
   }
   await expect(page.getByTestId('hint')).toBeVisible();
+  await page.evaluate(() => {
+    redHearts = 6;
+    goldHearts = 6;
+    blackHearts = 6;
+    whiteHearts = 6;
+    updateStatusDisplay();
+  });
+  await expect(page.locator('#hearts-display [data-testid^="heart-row-"]')).toHaveCount(4);
+  for (const row of await page.locator('#hearts-display [data-testid^="heart-row-"]').all()) {
+    const rowBox = await row.boundingBox();
+    expect(rowBox).not.toBeNull();
+    expect(rowBox.x).toBeGreaterThanOrEqual(0);
+    expect(rowBox.x + rowBox.width).toBeLessThanOrEqual(viewportWidth);
+  }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewportWidth);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(800);
 });
 
 test('How to Play opens and closes cleanly on a 320px layout', async ({ page }) => {
@@ -684,6 +786,13 @@ test('wrong-answer feedback and green tip fit in a 1280x720 viewport without scr
   const viewport = { width: 1280, height: 720 };
   await page.setViewportSize(viewport);
   await openGame(page);
+  await page.evaluate(() => {
+    redHearts = 6;
+    goldHearts = 6;
+    blackHearts = 6;
+    whiteHearts = 6;
+    updateStatusDisplay();
+  });
   await page.locator('.option-btn').nth(1).click();
 
   await expect(page.locator('#feedback')).toContainText('Wrong.');
@@ -768,7 +877,8 @@ test('buying a black heart costs two red hearts without changing streak', async 
     blackHearts: 1,
     currentStreak: 7
   });
-  await expect(page.locator('#hearts-display')).toHaveText('❤️🖤');
+  await expect(page.getByTestId('heart-row-red')).toHaveText('❤️');
+  await expect(page.getByTestId('heart-row-black')).toHaveText('🖤');
   await expect(page.locator('#streak-display')).toHaveText('🔥 Streak: 7');
   await expect(blackHeartShop).toBeDisabled();
 });

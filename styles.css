@@ -368,18 +368,35 @@ body::before {
     box-shadow: 0 12px 24px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.04);
 }
 .hearts {
-    color: var(--red);
-    font-size: 20px;
-    letter-spacing: 1px;
     display: flex;
-    gap: 6px;
-    align-items: center;
-    flex-shrink: 0;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    flex-shrink: 1;
     min-width: 0;
     max-width: 100%;
-    white-space: normal;
-    overflow-wrap: anywhere;
+}
+.heart-row {
+    display: flex;
+    align-items: center;
+    gap: 1px;
+    min-height: 15px;
+    line-height: 1;
+    white-space: nowrap;
+}
+.heart-row-icon {
+    display: inline-block;
+    font-size: 16px;
+    line-height: 1;
+}
+.heart-row-count {
+    color: var(--text-soft);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+.heart-row-black .heart-row-icon {
+    filter: drop-shadow(0 1px 2px rgba(255, 255, 255, 0.55));
 }
 .streak-counter {
     color: var(--gold-soft);
@@ -1001,9 +1018,10 @@ body::before {
         font-size: 10px;
     }
     .hearts {
-        font-size: 16px;
-        letter-spacing: 0;
         gap: 1px;
+    }
+    .heart-row-icon {
+        font-size: 14px;
     }
     .streak-counter {
         font-size: 11px;
