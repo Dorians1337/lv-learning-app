@@ -71,16 +71,21 @@
 <!-- GAME SCREEN -->
 <div id="game-screen" class="container screen">
     <div class="header-status">
-        <div class="header-main">
-            <button id="menu-btn" class="menu-btn" data-testid="menu-button" type="button">← Menu</button>
-            <div class="hearts" id="hearts-display" data-testid="hearts">❤️❤️❤️</div>
+        <div class="header-left-panel">
+            <div class="header-controls">
+                <button id="menu-btn" class="menu-btn" data-testid="menu-button" type="button">← Menu</button>
+                <button class="sound-toggle" id="sound-toggle" aria-label="Toggle sound">🔊</button>
+            </div>
             <div class="streak-counter" id="streak-display" data-testid="streak">🔥 Streak: 0</div>
-            <button class="sound-toggle" id="sound-toggle" aria-label="Toggle sound">🔊</button>
+            <div class="hearts" id="hearts-display" data-testid="hearts">❤️❤️❤️</div>
         </div>
         <div class="streak-shop">
-            <div class="shop-label">Streak Shop</div>
-            <button class="shop-btn" id="shop-btn" data-testid="shop-gold" onclick="buyGoldHeart()" aria-label="Buy 💛 (3 🔥)">Buy <span class="shop-heart-icon">💛</span> (3🔥)</button>
-            <button class="shop-btn black" id="black-shop-btn" data-testid="shop-black" onclick="buyBlackHeart()" aria-label="Buy 🖤 (2 ❤️)">Buy <span class="shop-heart-icon">🖤</span> (2❤️)</button>
+            <div class="shop-label">Heart Shop</div>
+            <div class="shop-buttons">
+                <button class="shop-btn" id="shop-btn" data-testid="shop-gold" onclick="buyGoldHeart()" aria-label="Buy 💛 (3 🔥)">Buy <span class="shop-heart-icon">💛</span> (3🔥)</button>
+                <button class="shop-btn black" id="black-shop-btn" data-testid="shop-black" onclick="buyBlackHeart()" aria-label="Buy 🖤 (2 ❤️)">Buy <span class="shop-heart-icon">🖤</span> (2❤️)</button>
+            </div>
+            <button class="btn hint-btn" id="hint-action" data-testid="hint" onclick="useHint()" aria-label="Use a Gold Heart hint and convert it into a Red Heart">HINT -1 💛</button>
         </div>
     </div>
     <div id="tier-progress" class="tier-progress-label" data-testid="tier-progress">Tier 1: Basic Words • 1/18</div>
@@ -101,14 +106,12 @@
     <div class="feedback" id="feedback"></div>
     <div id="grammar-tip" class="grammar-tip" aria-live="polite" hidden></div>
 
-    <div class="footer-status">
-        <span id="best-streak-display" class="footer-stat footer-stat-left" data-testid="best-streak">🏆 Best: 0</span>
-        <span class="heart-progress footer-stat" id="heart-progress" data-testid="heart-progress">0/10 ❤️</span>
-        <span id="xp-display" class="footer-stat footer-stat-right" data-testid="xp-display">✨ XP: 0</span>
-    </div>
-
     <div class="footer">
-        <button class="btn hint-btn" id="hint-action" data-testid="hint" onclick="useHint()" aria-label="Use a Gold Heart hint and convert it into a Red Heart">HINT (💛→❤️)</button>
+        <div class="footer-status">
+            <span id="best-streak-display" class="footer-stat footer-stat-left" data-testid="best-streak">🏆 Best: 0</span>
+            <span class="heart-progress footer-stat" id="heart-progress" data-testid="heart-progress">0/10 ❤️</span>
+            <span id="xp-display" class="footer-stat footer-stat-right" data-testid="xp-display">✨ XP: 0</span>
+        </div>
         <button class="btn check-btn" id="check-action" data-testid="check" onclick="handleButtonClick()">CHECK</button>
     </div>
 </div>

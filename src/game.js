@@ -224,7 +224,7 @@ function showTemporaryFeedback(message, type) {
 }
 
 function updateActionLabels() {
-    document.getElementById('hint-action').textContent = 'HINT (💛→❤️)';
+    document.getElementById('hint-action').textContent = 'HINT -1 💛';
 }
 
 function openInstructionsModal() {
@@ -759,7 +759,13 @@ function checkAnswer() {
 
     updateProgressSegments();
     const grammarTip = document.getElementById('grammar-tip');
-    grammarTip.textContent = q.tip || '';
+    grammarTip.replaceChildren();
+    if (q.tip) {
+        const badge = document.createElement('span');
+        badge.className = 'grammar-tip-badge';
+        badge.textContent = '! TIP:';
+        grammarTip.append(badge, document.createTextNode(` ${q.tip}`));
+    }
     grammarTip.hidden = !q.tip;
     updateHeartProgressDisplay();
     updateStatusDisplay();

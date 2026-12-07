@@ -104,6 +104,7 @@ test('footer tracks tier progress, XP, streak bonus, and grammar tips', async ({
   await expect(page.locator('.footer-status').getByTestId('xp-display')).toBeVisible();
   await expect(page.locator('.footer-status').getByTestId('best-streak')).toBeVisible();
   await expect(page.locator('.footer-status').getByTestId('heart-progress')).toBeVisible();
+  await expect(page.locator('#hint-action')).toHaveText('HINT -1 💛');
   await expect(page.getByTestId('tier-progress')).toHaveText('Tier 1: Basic Words • 1/18');
 
   await page.evaluate(() => {
@@ -119,7 +120,7 @@ test('footer tracks tier progress, XP, streak bonus, and grammar tips', async ({
   await page.locator('.option-btn').nth(correctOptionIndex).click();
 
   await expect(page.locator('#grammar-tip')).toBeVisible();
-  await expect(page.locator('#grammar-tip')).toHaveText('Test grammar tip.');
+  await expect(page.locator('#grammar-tip')).toContainText('! TIP: Test grammar tip.');
   await page.locator('#check-action').click();
 
   await expect(page.getByTestId('xp-display')).toHaveText('✨ XP: 10');
@@ -192,7 +193,7 @@ test('yellow heart hint removes one wrong option', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Buy 💛 (3 🔥)' }).click();
   await expect(page.locator('#hint-action')).toBeEnabled();
-  await expect(page.locator('#hint-action')).toHaveText('HINT (💛→❤️)');
+  await expect(page.locator('#hint-action')).toHaveText('HINT -1 💛');
 
   const wrongOptions = await page.evaluate(() => {
     const q = window.questions[currentQuestionIndex];
@@ -221,7 +222,7 @@ test('HINT converts the only gold heart into red health', async ({ page }) => {
   });
 
   await expect(page.getByTestId('hint')).toBeEnabled();
-  await expect(page.getByTestId('hint')).toHaveText('HINT (💛→❤️)');
+  await expect(page.getByTestId('hint')).toHaveText('HINT -1 💛');
   await page.keyboard.press('h');
 
   await expect(page.locator('#feedback')).toContainText('Hint used: one wrong option removed (💛 → ❤️).');
@@ -487,7 +488,7 @@ test('Tier 3 quick start answers a Latvian phrase and shows its usage tip', asyn
   await expect(page.locator('#grammar-tip')).toContainText('when you have not understood something');
 });
 
-test('intro title and Streak Shop stay within the viewport on narrow screens', async ({ page }) => {
+test('intro title and Heart Shop stay within the viewport on narrow screens', async ({ page }) => {
   const viewportWidth = 320;
   await page.setViewportSize({ width: viewportWidth, height: 800 });
   await page.goto('/?testMode=true');
@@ -530,6 +531,7 @@ test('intro title and Streak Shop stay within the viewport on narrow screens', a
   const menuBox = await menuButton.boundingBox();
   const shopBox = await shop.boundingBox();
   const headerBox = await header.boundingBox();
+  await expect(shop.locator('.shop-label')).toHaveText('Heart Shop');
   expect(menuBox).not.toBeNull();
   expect(shopBox).not.toBeNull();
   expect(headerBox).not.toBeNull();
@@ -539,14 +541,23 @@ test('intro title and Streak Shop stay within the viewport on narrow screens', a
   expect(menuBox.y + menuBox.height).toBeLessThanOrEqual(headerBox.y + headerBox.height);
   await expect(page.getByTestId('tier-progress')).toHaveText('Tier 10: Numbers & Ordinals • 1/18');
 
-  for (const button of await shop.locator('.shop-btn').all()) {
+  const shopButtons = await shop.locator('.shop-btn').all();
+  let shopButtonRowY;
+  for (const button of shopButtons) {
     const buttonBox = await button.boundingBox();
     expect(buttonBox).not.toBeNull();
     expect(buttonBox.x).toBeGreaterThanOrEqual(shopBox.x);
     expect(buttonBox.x + buttonBox.width).toBeLessThanOrEqual(shopBox.x + shopBox.width);
     expect(buttonBox.x).toBeGreaterThanOrEqual(headerBox.x);
     expect(buttonBox.x + buttonBox.width).toBeLessThanOrEqual(headerBox.x + headerBox.width);
+    if (shopButtonRowY === undefined) {
+      shopButtonRowY = buttonBox.y;
+    } else {
+      expect(buttonBox.y).toBe(shopButtonRowY);
+    }
   }
+  await expect(page.getByTestId('hint')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewportWidth);
 });
 
 test('How to Play opens and closes cleanly on a 320px layout', async ({ page }) => {
@@ -652,15 +663,64 @@ test('menu, answer action, and Tier 9 tips stay inside laptop and mobile viewpor
     await page.goto('/?testMode=true');
     await page.getByTestId('tier-option').nth(8).click();
     await page.getByRole('button', { name: 'DESCEND' }).click();
-    const answerTokens = await page.evaluate(() => questions[currentQuestionIndex].answerTokens);
-    await selectWordBankTokens(page, answerTokens);
+    const wrongTokens = await page.evaluate(() => {
+      const question = questions[currentQuestionIndex];
+      const distractor = question.distractorTokens.find((token) => token.endsWith('.'));
+      return [...question.answerTokens.slice(0, -1), distractor];
+    });
+    await selectWordBankTokens(page, wrongTokens);
     await page.getByTestId('check').click();
 
+    await expect(page.locator('#feedback')).toContainText('Correct answer was:');
     await expect(page.locator('#grammar-tip')).toBeVisible();
     const sentenceBuilderCheckBox = await checkButton.boundingBox();
     expect(sentenceBuilderCheckBox).not.toBeNull();
     expect(sentenceBuilderCheckBox.y + sentenceBuilderCheckBox.height).toBeLessThanOrEqual(viewport.height);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(viewport.height);
   }
+});
+
+test('wrong-answer feedback and green tip fit in a 1280x720 viewport without scrolling', async ({ page }) => {
+  const viewport = { width: 1280, height: 720 };
+  await page.setViewportSize(viewport);
+  await openGame(page);
+  await page.locator('.option-btn').nth(1).click();
+
+  await expect(page.locator('#feedback')).toContainText('Wrong.');
+  const tip = page.locator('#grammar-tip');
+  await expect(tip).toBeVisible();
+  await expect(tip).toContainText('! TIP:');
+
+  const styles = await tip.evaluate((element) => {
+    const tipStyle = getComputedStyle(element);
+    const badgeStyle = getComputedStyle(element.querySelector('.grammar-tip-badge'));
+    return {
+      background: tipStyle.backgroundColor,
+      border: tipStyle.borderTopColor,
+      borderLeftColor: tipStyle.borderLeftColor,
+      borderLeftWidth: tipStyle.borderLeftWidth,
+      color: tipStyle.color,
+      badgeColor: badgeStyle.color,
+      badgeWeight: badgeStyle.fontWeight
+    };
+  });
+  expect(styles.background).toBe('rgba(34, 139, 78, 0.28)');
+  expect(styles.border).toBe('rgba(110, 231, 147, 0.65)');
+  expect(styles.borderLeftColor).toBe('rgb(74, 222, 128)');
+  expect(styles.borderLeftWidth).toBe('5px');
+  expect(styles.color).toBe('rgb(217, 255, 229)');
+  expect(styles.badgeColor).toBe('rgb(74, 222, 128)');
+  expect(Number(styles.badgeWeight)).toBeGreaterThanOrEqual(800);
+
+  const menuBox = await page.getByTestId('menu-button').boundingBox();
+  const checkBox = await page.getByTestId('check').boundingBox();
+  expect(menuBox).not.toBeNull();
+  expect(checkBox).not.toBeNull();
+  expect(menuBox.y).toBeGreaterThanOrEqual(0);
+  expect(checkBox.y + checkBox.height).toBeLessThanOrEqual(viewport.height);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(
+    await page.evaluate(() => window.innerHeight)
+  );
 });
 
 test('Menu returns to the intro and clears active timeouts without losing saved XP', async ({ page }) => {
