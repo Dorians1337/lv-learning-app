@@ -14,17 +14,27 @@
         <p class="intro-subtitle">The Road to Becoming Latvian</p>
         <p id="intro-rank-summary" class="player-rank-summary" data-testid="intro-rank"></p>
         <div class="tier-picker" role="group" aria-label="Choose a starting tier">
-            <button type="button" class="tier-pill selected" data-testid="tier-option" data-tier="1" aria-pressed="true" onclick="selectStartingTier(1)">Tier 1</button>
-            <button type="button" class="tier-pill" data-testid="tier-option" data-tier="2" aria-pressed="false" onclick="selectStartingTier(2)">Tier 2</button>
-            <button type="button" class="tier-pill" data-testid="tier-option" data-tier="3" aria-pressed="false" onclick="selectStartingTier(3)">Tier 3</button>
-            <button type="button" class="tier-pill" data-testid="tier-option" data-tier="4" aria-pressed="false" onclick="selectStartingTier(4)">Tier 4 · Everyday Phrases</button>
+            <button type="button" class="tier-pill selected" data-testid="tier-option" data-tier="1" aria-label="Tier 1: Basic Words" aria-pressed="true" onclick="selectStartingTier(1)">1</button>
+            <button type="button" class="tier-pill" data-testid="tier-option" data-tier="2" aria-label="Tier 2: Everyday Nouns" aria-pressed="false" onclick="selectStartingTier(2)">2</button>
+            <button type="button" class="tier-pill" data-testid="tier-option" data-tier="3" aria-label="Tier 3: Survival Phrases" aria-pressed="false" onclick="selectStartingTier(3)">3</button>
+            <button type="button" class="tier-pill" data-testid="tier-option" data-tier="4" aria-label="Tier 4: Life in Latvia" aria-pressed="false" onclick="selectStartingTier(4)">4</button>
+            <button type="button" class="tier-pill" data-testid="tier-option" data-tier="5" aria-label="Tier 5: Spelling Traps I" aria-pressed="false" onclick="selectStartingTier(5)">5</button>
+            <button type="button" class="tier-pill" data-testid="tier-option" data-tier="6" aria-label="Tier 6: Spelling Traps II" aria-pressed="false" onclick="selectStartingTier(6)">6</button>
+            <button type="button" class="tier-pill" data-testid="tier-option" data-tier="7" aria-label="Tier 7: Core Verbs & Cases" aria-pressed="false" onclick="selectStartingTier(7)">7</button>
+            <button type="button" class="tier-pill" data-testid="tier-option" data-tier="8" aria-label="Tier 8: Adjectives & Grammar" aria-pressed="false" onclick="selectStartingTier(8)">8</button>
+            <button type="button" class="tier-pill" data-testid="tier-option" data-tier="9" aria-label="Tier 9: Sentence Builder" aria-pressed="false" onclick="selectStartingTier(9)">9</button>
+            <button type="button" class="tier-pill" data-testid="tier-option" data-tier="10" aria-label="Tier 10: Numbers & Ordinals" aria-pressed="false" onclick="selectStartingTier(10)">10</button>
         </div>
+        <p id="tier-description" class="tier-description" data-testid="tier-description"></p>
         <button id="intro-button" class="intro-button">DESCEND</button>
     </div>
 </div>
 
 <!-- GAME SCREEN -->
 <div id="game-screen" class="container screen">
+    <div class="game-topbar">
+        <button id="menu-btn" class="menu-btn" data-testid="menu-button" type="button">← Menu</button>
+    </div>
     <div class="header-status">
         <div class="header-left">
             <div class="hearts" id="hearts-display" data-testid="hearts">❤️❤️❤️</div>
@@ -39,7 +49,7 @@
             </div>
         </div>
     </div>
-    <div id="tier-progress" class="tier-progress-label" data-testid="tier-progress">Tier 1 • 1/36</div>
+    <div id="tier-progress" class="tier-progress-label" data-testid="tier-progress">Tier 1: Basic Words • 1/18</div>
     <div class="progress-bar" id="progress" aria-label="Question progress"></div>
 
     <div class="prompt" id="game-prompt">Select the correct Latvian spelling:</div>

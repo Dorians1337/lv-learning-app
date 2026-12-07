@@ -23,8 +23,8 @@ async function answerCurrentQuestionCorrectly(page) {
 async function openWordBankQuestion(page, { redHearts = 3, goldHearts = 0 } = {}) {
   await openGame(page);
   await page.evaluate(({ red, gold }) => {
-    const wordBankQuestion = tieredQuestions[2].find((question) => question.type === 'word-bank');
-    currentTier = 2;
+    const wordBankQuestion = tieredQuestions[9].find((question) => question.type === 'word-bank');
+    currentTier = 9;
     window.currentTier = currentTier;
     questions = [wordBankQuestion];
     window.questions = questions;
@@ -46,7 +46,7 @@ async function selectWordBankTokens(page, tokens) {
   }
 }
 
-test('game opens and exposes the stage 1 question pool', async ({ page }) => {
+test('game opens and exposes the Tier 1 Basic Words pool', async ({ page }) => {
   await openGame(page);
 
   const firstQuestion = await page.evaluate(() => ({
@@ -62,13 +62,14 @@ test('game opens and exposes the stage 1 question pool', async ({ page }) => {
 
   expect(firstQuestion.currentTier).toBe(1);
   expect(firstQuestion.questionsLength).toBeGreaterThan(0);
-  expect(firstQuestion.firstPrompt).toBe('Select the correct Latvian spelling:');
-  expect(firstQuestion.firstCorrect).toBe('Sveiki');
-  expect(firstQuestion.firstOptions).toEqual(['Sveķi', 'Sveiki', 'Sveikī', 'Sveikii']);
+  expect(firstQuestion.firstPrompt).toBe('What does this Latvian word mean?');
+  expect(firstQuestion.firstCorrect).toBe('Hello');
+  expect(firstQuestion.firstOptions).toEqual(['Hello', 'Goodbye', 'Good morning', 'Good afternoon']);
   expect(firstQuestion.visibleOptions).toEqual(firstQuestion.firstOptions);
-  await expect(page.getByTestId('progress-segment')).toHaveCount(36);
+  await expect(page.getByTestId('progress-segment')).toHaveCount(18);
   await expect(page.getByTestId('progress-segment').first()).toHaveClass(/is-active/);
   await expect(page.locator('.header-status #tier-progress')).toHaveCount(0);
+  await expect(page.getByTestId('tier-progress')).toHaveText('Tier 1: Basic Words • 1/18');
 });
 
 test('footer tracks tier progress, XP, streak bonus, and grammar tips', async ({ page }) => {
@@ -77,7 +78,7 @@ test('footer tracks tier progress, XP, streak bonus, and grammar tips', async ({
   await expect(page.locator('.footer-status').getByTestId('xp-display')).toBeVisible();
   await expect(page.locator('.footer-status').getByTestId('best-streak')).toBeVisible();
   await expect(page.locator('.footer-status').getByTestId('heart-progress')).toBeVisible();
-  await expect(page.getByTestId('tier-progress')).toHaveText('Tier 1 • 1/36');
+  await expect(page.getByTestId('tier-progress')).toHaveText('Tier 1: Basic Words • 1/18');
 
   await page.evaluate(() => {
     questions[0].tip = 'Test grammar tip.';
@@ -97,7 +98,7 @@ test('footer tracks tier progress, XP, streak bonus, and grammar tips', async ({
 
   await expect(page.getByTestId('xp-display')).toHaveText('✨ XP: 10');
   await expect(page.getByTestId('best-streak')).toHaveText('🏆 Best: 1');
-  await expect(page.getByTestId('tier-progress')).toHaveText('Tier 1 • 2/36');
+  await expect(page.getByTestId('tier-progress')).toHaveText('Tier 1: Basic Words • 2/18');
 
   await answerCurrentQuestionCorrectly(page);
   await expect(page.getByTestId('xp-display')).toHaveText('✨ XP: 25');
@@ -170,27 +171,11 @@ test('number shortcuts select answers and show distinct correct and incorrect st
   await expect(page.locator('.option-btn.is-wrong')).toHaveCount(1);
 });
 
-test('Tier 3 advances to Tier 4 and completing Tier 4 shows victory', async ({ page }) => {
+test('Tier 9 advances to Tier 10 and completing Tier 10 shows victory', async ({ page }) => {
   await openGame(page);
 
   await page.evaluate(() => {
-    questions = [questions[currentQuestionIndex]];
-    window.questions = questions;
-    currentQuestionIndex = 0;
-  });
-
-  await answerCurrentQuestionCorrectly(page);
-  await expect(page.locator('#level-modal')).toHaveClass(/visible/);
-  await page.keyboard.press('Enter');
-  await expect(page.locator('#level-modal')).not.toHaveClass(/visible/);
-  await expect(page.locator('#game-screen')).toHaveClass(/active/);
-  const tierQuestionCount = await page.evaluate(() => questions.length);
-  expect(tierQuestionCount).toBeGreaterThan(40);
-  await expect(page.getByTestId('progress-segment')).toHaveCount(tierQuestionCount);
-  await expect(page.locator('#progress')).toHaveClass(/is-compact/);
-
-  await page.evaluate(() => {
-    currentTier = 3;
+    currentTier = 9;
     window.currentTier = currentTier;
     questions = [{ prompt: 'Test prompt', target: 'Test', correct: 'Pareizi', options: ['Pareizi', 'Nepareizi'] }];
     window.questions = questions;
@@ -198,34 +183,22 @@ test('Tier 3 advances to Tier 4 and completing Tier 4 shows victory', async ({ p
     loadQuestion();
   });
 
-  const correctOptionIndex = await page.evaluate(() =>
-    Array.from(document.querySelectorAll('.option-btn')).findIndex((button) =>
-      button.textContent.replace(/^\d+\.\s*/, '') === 'Pareizi'
-    )
-  );
-  await page.locator('.option-btn').nth(correctOptionIndex).click();
-  await page.locator('#check-action').click();
-
+  await answerCurrentQuestionCorrectly(page);
   await expect(page.locator('#level-modal')).toHaveClass(/visible/);
-  await expect(page.locator('#level-modal-title')).toHaveText('Difficulty level 4 achieved');
+  await expect(page.locator('#level-modal-title')).toHaveText('Tier 10: Numbers & Ordinals unlocked');
   await page.keyboard.press('Enter');
-  await expect(page.getByTestId('tier-progress')).toHaveText('Tier 4 • 1/30');
-  await expect(page.locator('#target-word')).toHaveText('Es nesaprotu');
+  await expect(page.locator('#level-modal')).not.toHaveClass(/visible/);
+  await expect(page.getByTestId('tier-progress')).toHaveText('Tier 10: Numbers & Ordinals • 1/18');
+  await expect(page.locator('#target-word')).toHaveText('Twelve');
 
   await page.evaluate(() => {
-    questions = [questions[0]];
+    questions = [tieredQuestions[10][0]];
     window.questions = questions;
     currentQuestionIndex = 0;
     loadQuestion();
   });
-  const tierFourCorrectIndex = await page.evaluate(() => {
-    const correct = window.questions[currentQuestionIndex].correct;
-    return Array.from(document.querySelectorAll('.option-btn')).findIndex((button) =>
-      button.textContent.replace(/^\d+\.\s*/, '') === correct
-    );
-  });
-  await page.locator('.option-btn').nth(tierFourCorrectIndex).click();
-  await page.getByTestId('check').click();
+
+  await answerCurrentQuestionCorrectly(page);
 
   await expect(page.locator('#victory-screen')).toHaveClass(/active/);
   await expect(page.locator('#review-screen')).not.toHaveClass(/active/);
@@ -266,11 +239,11 @@ test('Practice Mistakes starts a mini-run containing only missed questions', asy
   await page.getByTestId('practice-mistakes').click();
   await expect(page.locator('#game-screen')).toHaveClass(/active/);
   await expect(page.getByTestId('tier-progress')).toHaveText('Practice • 1/2');
-  await expect(page.locator('#target-word')).toHaveText('Hello');
+  await expect(page.locator('#target-word')).toHaveText('Sveiki');
 
   await answerCurrentQuestionCorrectly(page);
   await expect(page.getByTestId('tier-progress')).toHaveText('Practice • 2/2');
-  await expect(page.locator('#target-word')).toHaveText('Thank you');
+  await expect(page.locator('#target-word')).toHaveText('Paldies');
   await answerCurrentQuestionCorrectly(page);
 
   await expect(page.locator('#review-screen')).toHaveClass(/active/);
@@ -400,19 +373,19 @@ test('segmented progress records answers and lifetime XP advances the Latvian ra
   await expect(page.getByTestId('intro-rank')).toHaveText('Rank: Ceļotājs • Lifetime XP: 250');
 });
 
-test('Tier 4 quick start answers a Latvian phrase and shows its usage tip', async ({ page }) => {
+test('Tier 3 quick start answers a Latvian phrase and shows its usage tip', async ({ page }) => {
   await page.goto('/?testMode=true');
   await expect(page).toHaveTitle('Integrācijas Ceļš');
   await expect(page.locator('.intro-title')).toHaveText('Integrācijas Ceļš');
   await expect(page.locator('.intro-subtitle')).toHaveText('The Road to Becoming Latvian');
   await expect(page.getByTestId('tier-option').nth(0)).toHaveAttribute('aria-pressed', 'true');
 
-  const tierFourOption = page.getByTestId('tier-option').filter({ hasText: 'Tier 4' });
-  await tierFourOption.click();
-  await expect(tierFourOption).toHaveAttribute('aria-pressed', 'true');
+  const tierThreeOption = page.getByTestId('tier-option').nth(2);
+  await tierThreeOption.click();
+  await expect(tierThreeOption).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'DESCEND' }).click();
 
-  await expect(page.getByTestId('tier-progress')).toHaveText('Tier 4 • 1/30');
+  await expect(page.getByTestId('tier-progress')).toHaveText('Tier 3: Survival Phrases • 1/15');
   await expect(page.locator('#game-prompt')).toHaveText('What does this Latvian phrase mean?');
   await expect(page.locator('#target-word')).toHaveText('Es nesaprotu');
 
@@ -445,13 +418,35 @@ test('intro title and Streak Shop stay within the viewport on narrow screens', a
   }));
   expect(titleWidths.text).toBeLessThanOrEqual(titleWidths.content);
 
+  const tierOptions = page.getByTestId('tier-option');
+  await expect(tierOptions).toHaveCount(10);
+  for (const option of await tierOptions.all()) {
+    const box = await option.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(viewportWidth);
+  }
+  const tierDescription = page.getByTestId('tier-description');
+  const descriptionBox = await tierDescription.boundingBox();
+  expect(descriptionBox).not.toBeNull();
+  expect(descriptionBox.x).toBeGreaterThanOrEqual(0);
+  expect(descriptionBox.x + descriptionBox.width).toBeLessThanOrEqual(viewportWidth);
+
+  await tierOptions.nth(9).click();
   await page.getByRole('button', { name: 'DESCEND' }).click();
   const shop = page.locator('.streak-shop');
   const header = page.locator('.header-status');
+  const menuButton = page.getByTestId('menu-button');
+  const menuBox = await menuButton.boundingBox();
   const shopBox = await shop.boundingBox();
   const headerBox = await header.boundingBox();
+  expect(menuBox).not.toBeNull();
   expect(shopBox).not.toBeNull();
   expect(headerBox).not.toBeNull();
+  expect(menuBox.x).toBeGreaterThanOrEqual(0);
+  expect(menuBox.x + menuBox.width).toBeLessThanOrEqual(viewportWidth);
+  expect(menuBox.y + menuBox.height).toBeLessThanOrEqual(headerBox.y);
+  await expect(page.getByTestId('tier-progress')).toHaveText('Tier 10: Numbers & Ordinals • 1/18');
 
   for (const button of await shop.locator('.shop-btn').all()) {
     const buttonBox = await button.boundingBox();
@@ -461,6 +456,81 @@ test('intro title and Streak Shop stay within the viewport on narrow screens', a
     expect(buttonBox.x).toBeGreaterThanOrEqual(headerBox.x);
     expect(buttonBox.x + buttonBox.width).toBeLessThanOrEqual(headerBox.x + headerBox.width);
   }
+});
+
+test('tier picker descriptions update and launch the selected tier', async ({ page }) => {
+  await page.goto('/?testMode=true');
+  const description = page.getByTestId('tier-description');
+  await expect(description).toContainText('Tier 1: Basic Words • 18 questions');
+
+  await page.locator('[data-tier="4"]').click();
+  await expect(description).toContainText('Tier 4: Life in Latvia • 15 questions');
+  await expect(description).toContainText('healthcare');
+
+  await page.locator('[data-tier="9"]').click();
+  await expect(description).toContainText('Tier 9: Sentence Builder • 15 questions');
+  await expect(description).toContainText('word tiles');
+  await page.getByRole('button', { name: 'DESCEND' }).click();
+
+  await expect(page.getByTestId('tier-progress')).toHaveText('Tier 9: Sentence Builder • 1/15');
+  await expect(page.locator('#target-word')).toHaveText('I drink water.');
+  await expect(page.locator('#word-bank')).toBeVisible();
+});
+
+test('all ten tier pools have valid unique answers and options', async ({ page }) => {
+  await page.goto('/?testMode=true');
+  const tiers = await page.evaluate(() => Object.entries(tieredQuestions).map(([number, questions]) => ({
+    number: Number(number),
+    count: questions.length,
+    uniqueAnswers: new Set(questions.map((question) => question.correct)).size === questions.length,
+    validQuestions: questions.every((question) => {
+      if (!question.prompt || !question.target || !question.correct) return false;
+      if (question.type === 'word-bank') {
+        const allTokens = [...question.answerTokens, ...question.distractorTokens];
+        return question.answerTokens.join(' ') === question.correct &&
+          question.distractorTokens.length >= 2 &&
+          question.distractorTokens.length <= 3 &&
+          new Set(allTokens).size === allTokens.length;
+      }
+
+      const expectedOptionCount = question.isHard ? 6 : 4;
+      return question.options.length === expectedOptionCount &&
+        question.options.includes(question.correct) &&
+        new Set(question.options).size === question.options.length;
+    })
+  })));
+
+  expect(tiers.map((tier) => tier.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  expect(tiers.map((tier) => tier.count)).toEqual([18, 18, 15, 15, 18, 18, 16, 16, 15, 18]);
+  expect(tiers.every((tier) => tier.uniqueAnswers && tier.validQuestions)).toBeTruthy();
+  expect(await page.evaluate(() => Object.keys(tierMetadata).length)).toBe(10);
+});
+
+test('Menu returns to the intro and clears active timeouts without losing saved XP', async ({ page }) => {
+  await openGame(page);
+  await answerCurrentQuestionCorrectly(page);
+  await page.evaluate(() => {
+    showTemporaryFeedback('Temporary hint feedback', 'correct');
+    defeatTimeout = setTimeout(showDefeatScreen, 10000);
+  });
+
+  await page.getByTestId('menu-button').click();
+  await expect(page.locator('#intro-overlay')).not.toHaveClass(/hidden/);
+  await expect(page.locator('#game-screen')).not.toHaveClass(/active/);
+  await page.waitForTimeout(120);
+  await expect(page.locator('#game-over-screen')).not.toHaveClass(/active/);
+  await expect(page.locator('#level-modal')).not.toHaveClass(/visible/);
+
+  const menuState = await page.evaluate(() => ({
+    saved: JSON.parse(localStorage.getItem('lv-learning-personal-best')),
+    defeatTimeout,
+    hintMessageTimeout
+  }));
+  expect(menuState.saved.lifetimeXp).toBe(10);
+  expect(menuState.saved.xp).toBe(10);
+  expect(menuState.defeatTimeout).toBeNull();
+  expect(menuState.hintMessageTimeout).toBeNull();
+  await expect(page.getByTestId('intro-rank')).toHaveText('Rank: Iesācējs • Lifetime XP: 10');
 });
 
 test('black heart cracks into a white heart and the white heart is destroyed on the next wrong answer', async ({ page }) => {

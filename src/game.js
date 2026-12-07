@@ -110,25 +110,41 @@ function showMainMenu() {
     const gameOverScreen = document.getElementById('game-over-screen');
     const victoryScreen = document.getElementById('victory-screen');
 
+    clearTimeout(defeatTimeout);
+    defeatTimeout = null;
+    clearTimeout(hintMessageTimeout);
+    hintMessageTimeout = null;
+    hideLevelModal();
+    pendingTier = null;
     introOverlay.classList.remove('hidden');
     gameScreen.classList.remove('active');
     gameOverScreen.classList.remove('active');
     victoryScreen.classList.remove('active');
+    document.getElementById('review-screen').classList.remove('active');
     localStorage.removeItem(INTRO_STORAGE_KEY);
+    updateIntroRankDisplay();
+    updateTierDescription(selectedStartTier);
 }
 
 function initIntroFlow() {
     const introOverlay = document.getElementById('intro-overlay');
     const introButton = document.getElementById('intro-button');
     const soundToggle = document.getElementById('sound-toggle');
+    const menuButton = document.getElementById('menu-btn');
 
     updateIntroRankDisplay();
+    updateTierDescription(selectedStartTier);
 
     if (soundToggle) {
         soundToggle.addEventListener('click', () => {
             soundManager.toggleMute();
         });
     }
+
+    menuButton.addEventListener('click', () => {
+        soundManager.play('menu');
+        showMainMenu();
+    });
 
     introOverlay.classList.remove('hidden');
     soundManager.play('menu');
@@ -143,6 +159,8 @@ function initIntroFlow() {
 function initGame() {
     clearTimeout(defeatTimeout);
     defeatTimeout = null;
+    clearTimeout(hintMessageTimeout);
+    hintMessageTimeout = null;
     currentTier = selectedStartTier;
     pendingTier = null;
     practiceMode = false;
@@ -193,6 +211,7 @@ function showTemporaryFeedback(message, type) {
     }
 
     hintMessageTimeout = setTimeout(() => {
+        hintMessageTimeout = null;
         if (!isAnswerChecked) {
             feedbackDiv.textContent = '';
             feedbackDiv.className = 'feedback';
@@ -263,6 +282,17 @@ function selectStartingTier(tier) {
         button.classList.toggle('selected', isSelected);
         button.setAttribute('aria-pressed', String(isSelected));
     });
+    updateTierDescription(tier);
+}
+
+function updateTierDescription(tier) {
+    const metadata = tierMetadata[tier];
+    const description = document.getElementById('tier-description');
+    if (!metadata || !description) {
+        throw new Error(`Missing metadata for tier ${tier}.`);
+    }
+
+    description.textContent = `Tier ${tier}: ${metadata.title} • ${tieredQuestions[tier].length} questions — ${metadata.description}`;
 }
 
 function loadQuestion() {
@@ -281,16 +311,19 @@ function loadQuestion() {
             return;
         }
 
-        if (currentTier >= 4) {
+        const highestTier = Math.max(...Object.keys(tieredQuestions).map(Number));
+        if (currentTier >= highestTier) {
             updateRunSummaryDisplays();
             showScreen('victory-screen');
             return;
         }
 
         pendingTier = currentTier + 1;
+        const nextTierMetadata = tierMetadata[pendingTier];
+        const currentTierMetadata = tierMetadata[currentTier];
         showLevelModal(
-            `Difficulty level ${pendingTier} achieved`,
-            `You cleared all of level ${currentTier}. Ready for the next challenge?`
+            `Tier ${pendingTier}: ${nextTierMetadata.title} unlocked`,
+            `You cleared Tier ${currentTier}: ${currentTierMetadata.title}. Ready for the next challenge?`
         );
         return;
     }
@@ -738,7 +771,9 @@ function updateStatusDisplay() {
 function updateRunStatsDisplay() {
     const totalQuestions = questions.length;
     const questionNumber = totalQuestions ? Math.min(currentQuestionIndex + 1, totalQuestions) : 0;
-    const progressLabel = practiceMode ? 'Practice' : `Tier ${currentTier}`;
+    const progressLabel = practiceMode
+        ? 'Practice'
+        : `Tier ${currentTier}: ${tierMetadata[currentTier].title}`;
     document.getElementById('tier-progress').textContent = `${progressLabel} • ${questionNumber}/${totalQuestions}`;
     document.getElementById('xp-display').textContent = `✨ XP: ${runXp}`;
     document.getElementById('best-streak-display').textContent = `🏆 Best: ${runBestStreak}`;

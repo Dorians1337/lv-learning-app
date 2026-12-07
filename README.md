@@ -2,7 +2,7 @@
 
 # 🎭 Integrācijas Ceļš — Everyday Latvian Learning & Exam Prep
 
-A browser-based Latvian learning game for real-life integration and exam preparation. Progress from beginner vocabulary through grammar and sentence building to Tier 4's practical Everyday Latvian Phrases, with Playwright end-to-end testing.
+A browser-based Latvian learning game for real-life integration and exam preparation. Progress through ten bite-sized tiers, from beginner Latvian-to-English vocabulary and survival phrases to spelling, grammar, sentence building, and numbers and ordinals.
 
 🔗 **Live Game Demo:**  https://dorians1337.github.io/lv-learning-app/
 
@@ -10,7 +10,7 @@ A browser-based Latvian learning game for real-life integration and exam prepara
 
 ## 🚀 Core Features
 
-- **Gamified Progression:** Four tiers from beginner vocabulary and grammar to sentence building and Tier 4 Everyday Latvian Phrases for daily life in Latvia.
+- **Gamified Progression:** Ten focused tiers cover essential words, everyday nouns, survival phrases, life in Latvia, spelling, core verbs and cases, grammar, sentence building, and numbers and ordinals.
 - **Game Economy & Risk Management:** Dynamic heart counters (❤️🖤💛🤍) acting as both health shields and hints currency.
 - **Smart Hint System:** Deducts currency to randomly eliminate wrong options based on strict business logic constraints.
 - **Word-Bank Sentence Builder:** Arrange Latvian word tiles into complete sentences, with grammar tips for extra context.
