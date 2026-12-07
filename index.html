@@ -27,7 +27,45 @@
         </div>
         <p id="tier-description" class="tier-description" data-testid="tier-description"></p>
         <button id="intro-button" class="intro-button">DESCEND</button>
+        <button id="instructions-btn" class="instructions-trigger" data-testid="instructions-button" type="button" aria-haspopup="dialog" aria-controls="instructions-modal">How to Play</button>
     </div>
+</div>
+
+<div id="instructions-modal" class="instructions-modal" data-testid="instructions-modal" role="dialog" aria-modal="true" aria-labelledby="instructions-title" hidden>
+    <section class="instructions-card">
+        <header class="instructions-header">
+            <div>
+                <h2 id="instructions-title">How to Play</h2>
+                <p>Hearts, progression, and controls</p>
+            </div>
+            <button id="instructions-close" class="instructions-close" data-testid="instructions-close" type="button" aria-label="Close instructions">×</button>
+        </header>
+        <div class="instructions-content">
+            <section class="instructions-section">
+                <h3>Hearts</h3>
+                <ul>
+                    <li><strong>❤️ Red Heart:</strong> Standard health. Earn +1 every 10 correct answers, or trade 2 ❤️ for 1 🖤 in the shop.</li>
+                    <li><strong>💛 Gold Heart:</strong> Earn one from the Streak Shop (3 🔥) or a Hard Mode question. It acts as backup health, or spend its gold charge on HINT to remove one wrong option and convert it into a ❤️ Red Heart.</li>
+                    <li><strong>🖤 Black Heart:</strong> Heavy armor. Trade 2 ❤️ in the shop or earn +1 on a tier clear. It absorbs a mistake by cracking into a 🤍 White Heart and protects your 🔥 streak.</li>
+                    <li><strong>🤍 White Heart:</strong> Cracked armor that absorbs one more mistake before breaking. It does not protect your streak.</li>
+                </ul>
+            </section>
+            <section class="instructions-section">
+                <h3>Core Mechanics</h3>
+                <ul>
+                    <li><strong>Streak Shop:</strong> Spend streak points on 💛 Gold Hearts, or trade 2 ❤️ Red Hearts for 🖤 Black Heart armor.</li>
+                    <li><strong>Progress Bar:</strong> Each segment tracks a question: green for correct and red for incorrect.</li>
+                    <li><strong>10 Tiers &amp; Quick-Start Picker:</strong> Progress through ten tiers, or choose any starting tier from the intro menu.</li>
+                    <li><strong>Lifetime XP &amp; Latvian Ranks:</strong> Earn XP for correct answers and advance through ranks up to <em>Īsts Latvietis</em>.</li>
+                    <li><strong>Mistake Practice:</strong> Review missed questions and replay them in a dedicated practice run.</li>
+                    <li><strong>Keyboard Shortcuts:</strong> Press 1–6 to choose an answer, H to use a hint, and Enter to check or continue.</li>
+                </ul>
+            </section>
+        </div>
+        <footer class="instructions-footer">
+            <button id="instructions-done" class="instructions-done" data-testid="instructions-done" type="button">Got it</button>
+        </footer>
+    </section>
 </div>
 
 <!-- GAME SCREEN -->
@@ -45,7 +83,7 @@
             <div class="streak-shop">
                 <div class="shop-label">Streak Shop</div>
                 <button class="shop-btn" id="shop-btn" data-testid="shop-gold" onclick="buyGoldHeart()" aria-label="Buy 💛 (Costs 3 🔥)">Buy <span class="shop-heart-icon">💛</span> (Costs 3 🔥)</button>
-                <button class="shop-btn black" id="black-shop-btn" data-testid="shop-black" onclick="buyBlackHeart()" aria-label="Buy 🖤 (Costs 10 🔥)">Buy <span class="shop-heart-icon">🖤</span> (Costs 10 🔥)</button>
+                <button class="shop-btn black" id="black-shop-btn" data-testid="shop-black" onclick="buyBlackHeart()" aria-label="Buy 🖤 (Costs 2 ❤️)">Buy <span class="shop-heart-icon">🖤</span> (Costs 2 ❤️)</button>
             </div>
         </div>
     </div>
@@ -74,7 +112,7 @@
     </div>
 
     <div class="footer">
-        <button class="btn hint-btn" id="hint-action" data-testid="hint" onclick="useHint()">HINT</button>
+        <button class="btn hint-btn" id="hint-action" data-testid="hint" onclick="useHint()" aria-label="Use a Gold Heart hint and convert it into a Red Heart">HINT (💛→❤️)</button>
         <button class="btn check-btn" id="check-action" data-testid="check" onclick="handleButtonClick()">CHECK</button>
     </div>
 </div>

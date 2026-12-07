@@ -184,6 +184,7 @@ test('yellow heart hint removes one wrong option', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Buy 💛 (Costs 3 🔥)' }).click();
   await expect(page.locator('#hint-action')).toBeEnabled();
+  await expect(page.locator('#hint-action')).toHaveText('HINT (💛→❤️)');
 
   const wrongOptions = await page.evaluate(() => {
     const q = window.questions[currentQuestionIndex];
@@ -199,7 +200,28 @@ test('yellow heart hint removes one wrong option', async ({ page }) => {
 
   expect(beforeDisabledCount).toBe(0);
   expect(disabledText.some((text) => wrongOptions.includes(text))).toBeTruthy();
-  await expect(page.locator('#feedback')).toContainText('Hint used: one wrong option removed.');
+  await expect(page.locator('#feedback')).toContainText('Hint used: one wrong option removed (💛 → ❤️).');
+  expect(await page.evaluate(() => ({ redHearts, goldHearts }))).toEqual({ redHearts: 4, goldHearts: 0 });
+});
+
+test('HINT converts the only gold heart into red health', async ({ page }) => {
+  await openGame(page);
+  await page.evaluate(() => {
+    redHearts = 0;
+    goldHearts = 1;
+    updateStatusDisplay();
+  });
+
+  await expect(page.getByTestId('hint')).toBeEnabled();
+  await expect(page.getByTestId('hint')).toHaveText('HINT (💛→❤️)');
+  await page.keyboard.press('h');
+
+  await expect(page.locator('#feedback')).toContainText('Hint used: one wrong option removed (💛 → ❤️).');
+  expect(await page.evaluate(() => ({ redHearts, goldHearts, totalHearts: getTotalHearts() }))).toEqual({
+    redHearts: 1,
+    goldHearts: 0,
+    totalHearts: 1
+  });
 });
 
 test('number shortcuts select answers and show distinct correct and incorrect states', async ({ page }) => {
@@ -275,7 +297,11 @@ test('Practice Mistakes starts a mini-run containing only missed questions', asy
       );
     });
     await page.locator('.option-btn').nth(wrongOptionIndex).click();
-    await page.locator('#check-action').click();
+    if (index === 0) {
+      await page.locator('#check-action').click();
+    } else {
+      await expect(page.locator('#game-over-screen')).toHaveClass(/active/);
+    }
   }
 
   await expect(page.locator('#game-over-screen')).toHaveClass(/active/);
@@ -365,7 +391,8 @@ test('word-bank HINT removes an unused distractor tile', async ({ page }) => {
   expect(after).toHaveLength(before.length - 1);
   expect(removed).toHaveLength(1);
   expect(distractors).toContain(removed[0]);
-  await expect(page.locator('#feedback')).toContainText('one distractor tile removed.');
+  await expect(page.locator('#feedback')).toContainText('one distractor tile removed (💛 → ❤️).');
+  expect(await page.evaluate(() => ({ redHearts, goldHearts }))).toEqual({ redHearts: 4, goldHearts: 0 });
 });
 
 test('segmented progress records answers and lifetime XP advances the Latvian rank', async ({ page }) => {
@@ -481,6 +508,11 @@ test('intro title and Streak Shop stay within the viewport on narrow screens', a
   expect(descriptionBox).not.toBeNull();
   expect(descriptionBox.x).toBeGreaterThanOrEqual(0);
   expect(descriptionBox.x + descriptionBox.width).toBeLessThanOrEqual(viewportWidth);
+  const instructionsButton = page.getByTestId('instructions-button');
+  const instructionsButtonBox = await instructionsButton.boundingBox();
+  expect(instructionsButtonBox).not.toBeNull();
+  expect(instructionsButtonBox.x).toBeGreaterThanOrEqual(0);
+  expect(instructionsButtonBox.x + instructionsButtonBox.width).toBeLessThanOrEqual(viewportWidth);
 
   await tierOptions.nth(9).click();
   await page.getByRole('button', { name: 'DESCEND' }).click();
@@ -506,6 +538,34 @@ test('intro title and Streak Shop stay within the viewport on narrow screens', a
     expect(buttonBox.x).toBeGreaterThanOrEqual(headerBox.x);
     expect(buttonBox.x + buttonBox.width).toBeLessThanOrEqual(headerBox.x + headerBox.width);
   }
+});
+
+test('How to Play opens and closes cleanly on a 320px layout', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/?testMode=true');
+
+  const instructionsButton = page.getByTestId('instructions-button');
+  const modal = page.getByTestId('instructions-modal');
+  await instructionsButton.click();
+  await expect(modal).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'How to Play' })).toBeVisible();
+
+  const modalBox = await page.locator('.instructions-card').boundingBox();
+  expect(modalBox).not.toBeNull();
+  expect(modalBox.x).toBeGreaterThanOrEqual(0);
+  expect(modalBox.x + modalBox.width).toBeLessThanOrEqual(320);
+  expect(modalBox.y).toBeGreaterThanOrEqual(0);
+  expect(modalBox.y + modalBox.height).toBeLessThanOrEqual(800);
+
+  await page.keyboard.press('Escape');
+  await expect(modal).toBeHidden();
+  await expect(page.locator('#intro-overlay')).not.toHaveClass(/hidden/);
+  await expect(instructionsButton).toBeFocused();
+
+  await instructionsButton.click();
+  await page.getByTestId('instructions-done').click();
+  await expect(modal).toBeHidden();
+  await expect(instructionsButton).toBeFocused();
 });
 
 test('tier picker descriptions update and launch the selected tier', async ({ page }) => {
@@ -583,16 +643,38 @@ test('Menu returns to the intro and clears active timeouts without losing saved 
   await expect(page.getByTestId('intro-rank')).toHaveText('Rank: Iesācējs • Lifetime XP: 10');
 });
 
-test('black heart cracks into a white heart and the white heart is destroyed on the next wrong answer', async ({ page }) => {
+test('buying a black heart costs two red hearts without changing streak', async ({ page }) => {
   await openGame(page);
 
-  for (let i = 0; i < 10; i++) {
-    await answerCurrentQuestionCorrectly(page);
-  }
+  await page.evaluate(() => {
+    redHearts = 3;
+    blackHearts = 0;
+    currentStreak = 7;
+    updateStatusDisplay();
+  });
+  const blackHeartShop = page.getByRole('button', { name: 'Buy 🖤 (Costs 2 ❤️)' });
+  await expect(blackHeartShop).toBeEnabled();
+  await blackHeartShop.click();
 
-  await expect(page.locator('#streak-display')).toHaveText('🔥 Streak: 10');
-  await page.getByRole('button', { name: 'Buy 🖤 (Costs 10 🔥)' }).click();
-  await expect(page.locator('#hearts-display')).toContainText('🖤');
+  expect(await page.evaluate(() => ({ redHearts, blackHearts, currentStreak }))).toEqual({
+    redHearts: 1,
+    blackHearts: 1,
+    currentStreak: 7
+  });
+  await expect(page.locator('#hearts-display')).toHaveText('❤️🖤');
+  await expect(page.locator('#streak-display')).toHaveText('🔥 Streak: 7');
+  await expect(blackHeartShop).toBeDisabled();
+});
+
+test('black heart protects streak until white heart breaks', async ({ page }) => {
+  await openGame(page);
+  await page.evaluate(() => {
+    redHearts = 1;
+    blackHearts = 1;
+    whiteHearts = 0;
+    currentStreak = 7;
+    updateStatusDisplay();
+  });
 
   const wrongOptionIndex = await page.evaluate(() => {
     const q = window.questions[currentQuestionIndex];
@@ -603,9 +685,11 @@ test('black heart cracks into a white heart and the white heart is destroyed on 
 
   await page.locator('.option-btn').nth(wrongOptionIndex).click();
 
-  await expect(page.locator('#feedback')).toContainText('Black Heart cracked into a White Heart.');
+  await expect(page.locator('#feedback')).toContainText('Black Heart cracked into a White Heart — streak protected!');
   await expect(page.locator('#hearts-display')).toContainText('🤍');
   await expect(page.locator('#hearts-display')).not.toContainText('🖤');
+  await expect(page.locator('#streak-display')).toHaveText('🔥 Streak: 7');
+  expect(await page.evaluate(() => currentStreak)).toBe(7);
 
   await page.locator('#check-action').click();
 
@@ -619,4 +703,6 @@ test('black heart cracks into a white heart and the white heart is destroyed on 
   await page.locator('.option-btn').nth(nextWrongOptionIndex).click();
   await expect(page.locator('#feedback')).toContainText('White Heart destroyed.');
   await expect(page.locator('#hearts-display')).not.toContainText('🤍');
+  await expect(page.locator('#streak-display')).toHaveText('🔥 Streak: 0');
+  expect(await page.evaluate(() => currentStreak)).toBe(0);
 });

@@ -11,11 +11,12 @@ A browser-based Latvian learning game for real-life integration and exam prepara
 ## 🚀 Core Features
 
 - **Gamified Progression:** Ten focused tiers cover essential words, everyday nouns, survival phrases, life in Latvia, spelling, core verbs and cases, grammar, sentence building, and numbers and ordinals.
-- **Game Economy & Risk Management:** Dynamic heart counters (❤️🖤💛🤍) acting as both health shields and hints currency.
-- **Smart Hint System:** Deducts currency to randomly eliminate wrong options based on strict business logic constraints.
+- **Heart Economy & Armor:** ❤️ Red Hearts are health; earn one every 10 correct answers or trade 2 for 🖤 Black Heart armor. 💛 Gold Hearts cost 3 🔥 in the Streak Shop or come from Hard Mode questions. 🖤 armor also rewards tier clears, protects your streak when it cracks into 🤍, and 🤍 absorbs one more mistake.
+- **Smart Hint System:** Spend a 💛 Gold Heart to remove one wrong option and convert its charge into a ❤️ Red Heart.
 - **Word-Bank Sentence Builder:** Arrange Latvian word tiles into complete sentences, with grammar tips for extra context.
 - **XP & Personal Bests:** Earn XP for correct answers and track your best XP and streak across runs.
 - **Practice Mistakes:** Review missed questions and replay them in a dedicated mini-run.
+- **How to Play Guide:** Open the intro menu guide for heart rules, tier and XP progression, mistake practice, and keyboard shortcuts (1–6, H, Enter).
 
 ## 🛠️ Automation & Testing Suite (Playwright)
 

@@ -106,6 +106,7 @@ const soundManager = {
 
 function showMainMenu() {
     const introOverlay = document.getElementById('intro-overlay');
+    document.getElementById('instructions-modal').hidden = true;
     const gameScreen = document.getElementById('game-screen');
     const gameOverScreen = document.getElementById('game-over-screen');
     const victoryScreen = document.getElementById('victory-screen');
@@ -129,6 +130,7 @@ function showMainMenu() {
 function initIntroFlow() {
     const introOverlay = document.getElementById('intro-overlay');
     const introButton = document.getElementById('intro-button');
+    const instructionsButton = document.getElementById('instructions-btn');
     const soundToggle = document.getElementById('sound-toggle');
     const menuButton = document.getElementById('menu-btn');
 
@@ -140,6 +142,10 @@ function initIntroFlow() {
             soundManager.toggleMute();
         });
     }
+
+    instructionsButton.addEventListener('click', openInstructionsModal);
+    document.getElementById('instructions-close').addEventListener('click', closeInstructionsModal);
+    document.getElementById('instructions-done').addEventListener('click', closeInstructionsModal);
 
     menuButton.addEventListener('click', () => {
         soundManager.play('menu');
@@ -196,8 +202,6 @@ function getTotalHearts() {
 function canUseHint() {
     if (isAnswerChecked || hasUsedHintForCurrentQuestion) return false;
     if (goldHearts <= 0) return false;
-    const totalHearts = getTotalHearts();
-    if (totalHearts === 1 && goldHearts === 1) return false;
     return true;
 }
 
@@ -220,7 +224,17 @@ function showTemporaryFeedback(message, type) {
 }
 
 function updateActionLabels() {
-    document.getElementById('hint-action').textContent = 'HINT -1 💛';
+    document.getElementById('hint-action').textContent = 'HINT (💛→❤️)';
+}
+
+function openInstructionsModal() {
+    document.getElementById('instructions-modal').hidden = false;
+    document.getElementById('instructions-close').focus();
+}
+
+function closeInstructionsModal() {
+    document.getElementById('instructions-modal').hidden = true;
+    document.getElementById('instructions-btn').focus();
 }
 
 function showLevelModal(title, message) {
@@ -460,6 +474,29 @@ function selectOption(button, option) {
 }
 
 function handleKeyboardAdvance(event) {
+    const instructionsModal = document.getElementById('instructions-modal');
+    if (!instructionsModal.hidden) {
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            closeInstructionsModal();
+        } else if (event.key === 'Tab') {
+            const focusableButtons = instructionsModal.querySelectorAll('button:not(:disabled)');
+            const firstButton = focusableButtons[0];
+            const lastButton = focusableButtons[focusableButtons.length - 1];
+            if (!instructionsModal.contains(document.activeElement)) {
+                firstButton.focus();
+                event.preventDefault();
+            } else if (event.shiftKey && document.activeElement === firstButton) {
+                lastButton.focus();
+                event.preventDefault();
+            } else if (!event.shiftKey && document.activeElement === lastButton) {
+                firstButton.focus();
+                event.preventDefault();
+            }
+        }
+        return;
+    }
+
     const introOverlay = document.getElementById('intro-overlay');
     const isIntroVisible = introOverlay && !introOverlay.classList.contains('hidden');
 
@@ -567,9 +604,10 @@ function useHint() {
         removedWordBankTokenIds.push(tileToRemove.id);
         renderWordBankTiles();
         goldHearts--;
+        redHearts++;
         hasUsedHintForCurrentQuestion = true;
         updateStatusDisplay();
-        showTemporaryFeedback('Hint used: one distractor tile removed.', 'correct');
+        showTemporaryFeedback('Hint used: one distractor tile removed (💛 → ❤️).', 'correct');
         return;
     }
 
@@ -580,6 +618,7 @@ function useHint() {
     }
 
     goldHearts--;
+    redHearts++;
     hasUsedHintForCurrentQuestion = true;
     document.getElementById('hint-action').disabled = true;
 
@@ -594,7 +633,7 @@ function useHint() {
     }
 
     updateStatusDisplay();
-    showTemporaryFeedback('Hint used: one wrong option removed.', 'correct');
+    showTemporaryFeedback('Hint used: one wrong option removed (💛 → ❤️).', 'correct');
 }
 
 function checkAnswer() {
@@ -687,19 +726,19 @@ function checkAnswer() {
         feedbackDiv.className = 'feedback wrong';
         feedbackDiv.textContent = `✕ Wrong. Correct answer was: ${q.correct}`;
         soundManager.play('wrong');
-        currentStreak = 0;
 
-        if (!practiceMode) {
-            if (blackHearts > 0) {
-                blackHearts--;
-                whiteHearts++;
-                feedbackDiv.textContent = `✕ Wrong. Correct answer was: ${q.correct} — Black Heart cracked into a White Heart.`;
-            } else if (whiteHearts > 0) {
+        if (!practiceMode && blackHearts > 0) {
+            blackHearts--;
+            whiteHearts++;
+            feedbackDiv.textContent = `✕ Wrong. Correct answer was: ${q.correct} — Black Heart cracked into a White Heart — streak protected!`;
+        } else {
+            currentStreak = 0;
+            if (!practiceMode && whiteHearts > 0) {
                 whiteHearts--;
                 feedbackDiv.textContent = `✕ Wrong. Correct answer was: ${q.correct} — White Heart destroyed.`;
-            } else if (redHearts > 0) {
+            } else if (!practiceMode && redHearts > 0) {
                 redHearts--;
-            } else if (goldHearts > 0) {
+            } else if (!practiceMode && goldHearts > 0) {
                 goldHearts--;
             }
         }
@@ -739,17 +778,17 @@ function buyGoldHeart() {
 }
 
 function buyBlackHeart() {
-    if (currentStreak < 10 || blackHearts >= 3) {
-        if (currentStreak < 10) {
-            showTemporaryFeedback('Not enough streak points!', 'wrong');
+    if (redHearts < 2 || blackHearts >= 3) {
+        if (redHearts < 2) {
+            showTemporaryFeedback('Not enough red hearts!', 'wrong');
         }
         return;
     }
 
-    currentStreak -= 10;
+    redHearts -= 2;
     blackHearts++;
     updateStatusDisplay();
-    showTemporaryFeedback('🖤 Black heart purchased!', 'correct');
+    showTemporaryFeedback('🖤 Black Heart purchased for 2 ❤️.', 'correct');
 }
 
 function updateStatusDisplay() {
@@ -762,7 +801,7 @@ function updateStatusDisplay() {
     updateActionLabels();
     document.getElementById('hint-action').disabled = !canUseHint();
     document.getElementById('shop-btn').disabled = currentStreak < 3;
-    document.getElementById('black-shop-btn').disabled = currentStreak < 10 || blackHearts >= 3;
+    document.getElementById('black-shop-btn').disabled = redHearts < 2 || blackHearts >= 3;
     document.getElementById('streak-display').textContent = `🔥 Streak: ${currentStreak}`;
     updateRunStatsDisplay();
 }
