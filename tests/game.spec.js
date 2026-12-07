@@ -72,6 +72,14 @@ test('game opens and exposes the Tier 1 Basic Words pool', async ({ page }) => {
   await expect(page.getByTestId('tier-progress')).toHaveText('Tier 1: Basic Words • 1/18');
 });
 
+test('answering a Tier 1 question incorrectly reveals its learning tip', async ({ page }) => {
+  await openGame(page);
+  await page.locator('.option-btn').nth(1).click();
+
+  await expect(page.locator('#grammar-tip')).toBeVisible();
+  await expect(page.locator('#grammar-tip')).toContainText('Sveiki is a friendly greeting');
+});
+
 test('CHECK stays disabled until an answer can be submitted or continued', async ({ page }) => {
   await openGame(page);
   const checkButton = page.getByTestId('check');
@@ -142,7 +150,7 @@ test('player can build a streak and buy a yellow heart', async ({ page }) => {
 
   await expect(page.locator('#streak-display')).toHaveText('🔥 Streak: 3');
   await expect(page.locator('#shop-btn')).toBeEnabled();
-  await page.getByRole('button', { name: 'Buy 💛 (Costs 3 🔥)' }).click();
+  await page.getByRole('button', { name: 'Buy 💛 (3 🔥)' }).click();
 
   await expect(page.locator('#hearts-display')).toContainText('💛');
   await expect(page.locator('#streak-display')).toHaveText('🔥 Streak: 0');
@@ -182,7 +190,7 @@ test('yellow heart hint removes one wrong option', async ({ page }) => {
     await answerCurrentQuestionCorrectly(page);
   }
 
-  await page.getByRole('button', { name: 'Buy 💛 (Costs 3 🔥)' }).click();
+  await page.getByRole('button', { name: 'Buy 💛 (3 🔥)' }).click();
   await expect(page.locator('#hint-action')).toBeEnabled();
   await expect(page.locator('#hint-action')).toHaveText('HINT (💛→❤️)');
 
@@ -527,7 +535,8 @@ test('intro title and Streak Shop stay within the viewport on narrow screens', a
   expect(headerBox).not.toBeNull();
   expect(menuBox.x).toBeGreaterThanOrEqual(0);
   expect(menuBox.x + menuBox.width).toBeLessThanOrEqual(viewportWidth);
-  expect(menuBox.y + menuBox.height).toBeLessThanOrEqual(headerBox.y);
+  expect(menuBox.y).toBeGreaterThanOrEqual(headerBox.y);
+  expect(menuBox.y + menuBox.height).toBeLessThanOrEqual(headerBox.y + headerBox.height);
   await expect(page.getByTestId('tier-progress')).toHaveText('Tier 10: Numbers & Ordinals • 1/18');
 
   for (const button of await shop.locator('.shop-btn').all()) {
@@ -587,7 +596,7 @@ test('tier picker descriptions update and launch the selected tier', async ({ pa
   await expect(page.locator('#word-bank')).toBeVisible();
 });
 
-test('all ten tier pools have valid unique answers and options', async ({ page }) => {
+test('all ten tier pools have learning tips and valid unique answers and options', async ({ page }) => {
   await page.goto('/?testMode=true');
   const tiers = await page.evaluate(() => Object.entries(tieredQuestions).map(([number, questions]) => ({
     number: Number(number),
@@ -595,6 +604,7 @@ test('all ten tier pools have valid unique answers and options', async ({ page }
     uniqueAnswers: new Set(questions.map((question) => question.correct)).size === questions.length,
     validQuestions: questions.every((question) => {
       if (!question.prompt || !question.target || !question.correct) return false;
+      if (typeof question.tip !== 'string' || !question.tip.trim() || question.tip.length >= 110) return false;
       if (question.type === 'word-bank') {
         const allTokens = [...question.answerTokens, ...question.distractorTokens];
         return question.answerTokens.join(' ') === question.correct &&
@@ -614,6 +624,43 @@ test('all ten tier pools have valid unique answers and options', async ({ page }
   expect(tiers.map((tier) => tier.count)).toEqual([18, 18, 15, 15, 18, 18, 16, 16, 15, 18]);
   expect(tiers.every((tier) => tier.uniqueAnswers && tier.validQuestions)).toBeTruthy();
   expect(await page.evaluate(() => Object.keys(tierMetadata).length)).toBe(10);
+});
+
+test('menu, answer action, and Tier 9 tips stay inside laptop and mobile viewports', async ({ page }) => {
+  for (const viewport of [{ width: 1280, height: 720 }, { width: 375, height: 812 }]) {
+    await page.setViewportSize(viewport);
+    await openGame(page);
+
+    const menuButton = page.getByTestId('menu-button');
+    const checkButton = page.getByTestId('check');
+    await expect(menuButton).toBeVisible();
+    await expect(checkButton).toBeVisible();
+
+    const menuBox = await menuButton.boundingBox();
+    const checkBox = await checkButton.boundingBox();
+    expect(menuBox).not.toBeNull();
+    expect(checkBox).not.toBeNull();
+    expect(menuBox.y).toBeGreaterThanOrEqual(0);
+    expect(checkBox.y + checkBox.height).toBeLessThanOrEqual(viewport.height);
+
+    await page.locator('.option-btn').nth(1).click();
+    await expect(checkButton).toHaveText('CONTINUE');
+    const continueBox = await checkButton.boundingBox();
+    expect(continueBox).not.toBeNull();
+    expect(continueBox.y + continueBox.height).toBeLessThanOrEqual(viewport.height);
+
+    await page.goto('/?testMode=true');
+    await page.getByTestId('tier-option').nth(8).click();
+    await page.getByRole('button', { name: 'DESCEND' }).click();
+    const answerTokens = await page.evaluate(() => questions[currentQuestionIndex].answerTokens);
+    await selectWordBankTokens(page, answerTokens);
+    await page.getByTestId('check').click();
+
+    await expect(page.locator('#grammar-tip')).toBeVisible();
+    const sentenceBuilderCheckBox = await checkButton.boundingBox();
+    expect(sentenceBuilderCheckBox).not.toBeNull();
+    expect(sentenceBuilderCheckBox.y + sentenceBuilderCheckBox.height).toBeLessThanOrEqual(viewport.height);
+  }
 });
 
 test('Menu returns to the intro and clears active timeouts without losing saved XP', async ({ page }) => {
@@ -652,7 +699,7 @@ test('buying a black heart costs two red hearts without changing streak', async 
     currentStreak = 7;
     updateStatusDisplay();
   });
-  const blackHeartShop = page.getByRole('button', { name: 'Buy 🖤 (Costs 2 ❤️)' });
+  const blackHeartShop = page.getByRole('button', { name: 'Buy 🖤 (2 ❤️)' });
   await expect(blackHeartShop).toBeEnabled();
   await blackHeartShop.click();
 

@@ -41,11 +41,12 @@ const tierMetadata = {
     }
 };
 
-const lvToEn = (target, correct, distractors) => ({
+const lvToEn = (target, correct, distractors, tip) => ({
     prompt: "What does this Latvian word mean?",
     target,
     correct,
-    options: [correct, ...distractors]
+    options: [correct, ...distractors],
+    tip
 });
 
 const phrase = (target, correct, distractors, tip) => ({
@@ -56,11 +57,12 @@ const phrase = (target, correct, distractors, tip) => ({
     tip
 });
 
-const spelling = (target, correct, distractors, prompt = "Select the correct Latvian spelling:") => ({
+const spelling = (target, correct, distractors, tip, prompt = "Select the correct Latvian spelling:") => ({
     prompt,
     target,
     correct,
-    options: [correct, ...distractors]
+    options: [correct, ...distractors],
+    tip
 });
 
 const fillBlank = (englishPrompt, target, correct, distractors, tip) => ({
@@ -81,54 +83,55 @@ const wordBank = (target, answerTokens, distractorTokens, tip) => ({
     tip
 });
 
-const hardNumber = (target, correct, distractors, prompt = "Select the correct Latvian form:") => ({
+const hardNumber = (target, correct, distractors, tip, prompt = "Select the correct Latvian form:") => ({
     prompt,
     target,
     correct,
     options: [correct, ...distractors],
-    isHard: true
+    isHard: true,
+    tip
 });
 
 const tieredQuestions = {
     1: [
-        lvToEn("Sveiki", "Hello", ["Goodbye", "Good morning", "Good afternoon"]),
-        lvToEn("Paldies", "Thank you", ["Please", "Sorry", "Goodbye"]),
-        lvToEn("Lūdzu", "Please", ["Thank you", "Excuse me", "Goodbye"]),
-        lvToEn("Labrīt", "Good morning", ["Good afternoon", "Good evening", "Good night"]),
-        lvToEn("Labdien", "Good afternoon", ["Good morning", "Good evening", "Goodbye"]),
-        lvToEn("Labvakar", "Good evening", ["Good morning", "Good afternoon", "Good night"]),
-        lvToEn("Arlabunakti", "Good night", ["Good evening", "Good morning", "Good afternoon"]),
-        lvToEn("Jā", "Yes", ["No", "Maybe", "Please"]),
-        lvToEn("Nē", "No", ["Yes", "Maybe", "Please"]),
-        lvToEn("Palīgā!", "Help!", ["Thank you!", "Goodbye!", "Excuse me!"]),
-        lvToEn("Māte", "Mother", ["Father", "Sister", "Daughter"]),
-        lvToEn("Tēvs", "Father", ["Mother", "Brother", "Son"]),
-        lvToEn("Māja", "House", ["School", "Shop", "Station"]),
-        lvToEn("Ūdens", "Water", ["Milk", "Bread", "Coffee"]),
-        lvToEn("Maize", "Bread", ["Cheese", "Milk", "Soup"]),
-        lvToEn("Piens", "Milk", ["Water", "Juice", "Bread"]),
-        lvToEn("Veikals", "Shop", ["School", "Hospital", "Station"]),
-        lvToEn("Pilsēta", "City", ["Village", "Country", "Street"])
+        lvToEn("Sveiki", "Hello", ["Goodbye", "Good morning", "Good afternoon"], "Sveiki is a friendly greeting that works any time of day."),
+        lvToEn("Paldies", "Thank you", ["Please", "Sorry", "Goodbye"], "Paldies is the everyday word for thanking someone."),
+        lvToEn("Lūdzu", "Please", ["Thank you", "Excuse me", "Goodbye"], "Lūdzu means please and is also used when offering something."),
+        lvToEn("Labrīt", "Good morning", ["Good afternoon", "Good evening", "Good night"], "Labrīt is used to greet someone in the morning."),
+        lvToEn("Labdien", "Good afternoon", ["Good morning", "Good evening", "Goodbye"], "Labdien is a polite daytime greeting."),
+        lvToEn("Labvakar", "Good evening", ["Good morning", "Good afternoon", "Good night"], "Labvakar is used as an evening greeting."),
+        lvToEn("Arlabunakti", "Good night", ["Good evening", "Good morning", "Good afternoon"], "Arlabunakti is said when someone is going to bed."),
+        lvToEn("Jā", "Yes", ["No", "Maybe", "Please"], "Jā has a long ā; stretch the vowel when saying yes."),
+        lvToEn("Nē", "No", ["Yes", "Maybe", "Please"], "Nē uses a long ē to mean no."),
+        lvToEn("Palīgā!", "Help!", ["Thank you!", "Goodbye!", "Excuse me!"], "Palīgā! is an urgent cry for help."),
+        lvToEn("Māte", "Mother", ["Father", "Sister", "Daughter"], "Māte has a long ā in its first syllable."),
+        lvToEn("Tēvs", "Father", ["Mother", "Brother", "Son"], "Tēvs has a long ē; it means father."),
+        lvToEn("Māja", "House", ["School", "Shop", "Station"], "Māja uses long ā and means house."),
+        lvToEn("Ūdens", "Water", ["Milk", "Bread", "Coffee"], "Ūdens begins with long ū; it means water."),
+        lvToEn("Maize", "Bread", ["Cheese", "Milk", "Soup"], "Maize is the everyday word for bread."),
+        lvToEn("Piens", "Milk", ["Water", "Juice", "Bread"], "Piens means milk and has no diacritics."),
+        lvToEn("Veikals", "Shop", ["School", "Hospital", "Station"], "Veikals is a common word for a shop or store."),
+        lvToEn("Pilsēta", "City", ["Village", "Country", "Street"], "Pilsēta has long ē in its middle syllable.")
     ],
     2: [
-        lvToEn("Suns", "Dog", ["Cat", "Horse", "Rabbit"]),
-        lvToEn("Kaķis", "Cat", ["Dog", "Mouse", "Bird"]),
-        lvToEn("Putns", "Bird", ["Fish", "Cat", "Horse"]),
-        lvToEn("Zirgs", "Horse", ["Cow", "Dog", "Sheep"]),
-        lvToEn("Govs", "Cow", ["Horse", "Goat", "Pig"]),
-        lvToEn("Lietus", "Rain", ["Snow", "Wind", "Sun"]),
-        lvToEn("Sniegs", "Snow", ["Rain", "Cloud", "Fog"]),
-        lvToEn("Vējš", "Wind", ["Rain", "Snow", "Thunder"]),
-        lvToEn("Mākonis", "Cloud", ["Sky", "Storm", "Fog"]),
-        lvToEn("Automašīna", "Car", ["Bus", "Train", "Bicycle"]),
-        lvToEn("Autobuss", "Bus", ["Car", "Train", "Tram"]),
-        lvToEn("Vilciens", "Train", ["Bus", "Tram", "Bicycle"]),
-        lvToEn("Biļete", "Ticket", ["Map", "Platform", "Timetable"]),
-        lvToEn("Tēja", "Tea", ["Coffee", "Soup", "Juice"]),
-        lvToEn("Ābols", "Apple", ["Pear", "Bread", "Potato"]),
-        lvToEn("Kartupeļi", "Potatoes", ["Carrots", "Apples", "Beans"]),
-        lvToEn("Ārsts", "Doctor", ["Teacher", "Driver", "Shopkeeper"]),
-        lvToEn("Skolotājs", "Teacher", ["Doctor", "Student", "Nurse"])
+        lvToEn("Suns", "Dog", ["Cat", "Horse", "Rabbit"], "Suns is the standard word for a dog."),
+        lvToEn("Kaķis", "Cat", ["Dog", "Mouse", "Bird"], "Kaķis has a soft ķ sound and means cat."),
+        lvToEn("Putns", "Bird", ["Fish", "Cat", "Horse"], "Putns literally means bird; note the final consonant cluster."),
+        lvToEn("Zirgs", "Horse", ["Cow", "Dog", "Sheep"], "Zirgs means horse and ends with the consonant pair gs."),
+        lvToEn("Govs", "Cow", ["Horse", "Goat", "Pig"], "Govs is the everyday word for a cow."),
+        lvToEn("Lietus", "Rain", ["Snow", "Wind", "Sun"], "Lietus means rain and is also used in weather forecasts."),
+        lvToEn("Sniegs", "Snow", ["Rain", "Cloud", "Fog"], "Sniegs starts with sn- and means snow."),
+        lvToEn("Vējš", "Wind", ["Rain", "Snow", "Thunder"], "Vējš has a long ē and means wind."),
+        lvToEn("Mākonis", "Cloud", ["Sky", "Storm", "Fog"], "Mākonis is one cloud; its plural is mākoņi."),
+        lvToEn("Automašīna", "Car", ["Bus", "Train", "Bicycle"], "Automašīna is the full everyday word for a car."),
+        lvToEn("Autobuss", "Bus", ["Car", "Train", "Tram"], "Autobuss means bus; the double s is part of the spelling."),
+        lvToEn("Vilciens", "Train", ["Bus", "Tram", "Bicycle"], "Vilciens means train and is useful for intercity travel."),
+        lvToEn("Biļete", "Ticket", ["Map", "Platform", "Timetable"], "Biļete means ticket for transport or an event."),
+        lvToEn("Tēja", "Tea", ["Coffee", "Soup", "Juice"], "Tēja means tea; the final ā is long."),
+        lvToEn("Ābols", "Apple", ["Pear", "Bread", "Potato"], "Ābols means apple and begins with a long ā."),
+        lvToEn("Kartupeļi", "Potatoes", ["Carrots", "Apples", "Beans"], "Kartupeļi is plural; one potato is kartupelis."),
+        lvToEn("Ārsts", "Doctor", ["Teacher", "Driver", "Shopkeeper"], "Ārsts is the masculine word for a doctor."),
+        lvToEn("Skolotājs", "Teacher", ["Doctor", "Student", "Nurse"], "Skolotājs is a male teacher; skolotāja is feminine.")
     ],
     3: [
         phrase("Es nesaprotu", "I don't understand", ["I don't hear", "I don't remember", "I don't agree"], "Use this when you have not understood something; add lūdzu to make the request more polite."),
@@ -165,44 +168,44 @@ const tieredQuestions = {
         phrase("Kā jums klājas?", "How are you?", ["Where do you live?", "How old are you?", "Are you arriving today?"], "A polite small-talk question; jums is the formal or plural form of “you.”")
     ],
     5: [
-        spelling("Hello", "Sveiki", ["Sveķi", "Sveikī", "Sveikii"]),
-        spelling("Thank you", "Paldies", ["Paldis", "Paldīs", "Paldie"]),
-        spelling("Please", "Lūdzu", ["Ludzu", "Lūdzo", "Lutsu"]),
-        spelling("Good afternoon", "Labdien", ["Labdienā", "Labdienu", "Labdienī"]),
-        spelling("Good evening", "Labvakar", ["Labvakars", "Labvakarā", "Labvakaru"]),
-        spelling("Good night", "Arlabunakti", ["Arlabnakt", "Labū nakti", "Arlabunaktī"]),
-        spelling("Yes", "Jā", ["Ja", "Jâ", "Jāa"]),
-        spelling("No", "Nē", ["Ne", "Nè", "Nēe"]),
-        spelling("One", "Viens", ["Vienš", "Vienss", "Vienns"]),
-        spelling("Two", "Divi", ["Divī", "Divis", "Divii"]),
-        spelling("Three", "Trīs", ["Tris", "Trīss", "Trīs!"]),
-        spelling("Four", "Četri", ["Cetri", "Četrī", "Četrii"]),
-        spelling("Five", "Pieci", ["Piecī", "Piecis", "Piecii"]),
-        spelling("Red", "Sarkans", ["Sarkāns", "Sarkanss", "Sarkanna"]),
-        spelling("Blue", "Zils", ["Zīls", "Zilss", "Zilla"]),
-        spelling("Green", "Zaļš", ["Zals", "Zaļšš", "Zaļē"]),
-        spelling("Mother", "Māte", ["Mate", "Mātē", "Mātes"]),
-        spelling("Bread", "Maize", ["Maīze", "Meize", "Maizes"])
+        spelling("Hello", "Sveiki", ["Sveķi", "Sveikī", "Sveikii"], "Sveiki has no diacritics; keep the k plain, not ķ."),
+        spelling("Thank you", "Paldies", ["Paldis", "Paldīs", "Paldie"], "Keep the ending -ies; there is no long ī in Paldies."),
+        spelling("Please", "Lūdzu", ["Ludzu", "Lūdzo", "Lutsu"], "Lūdzu has long ū and plain l; do not omit the macron."),
+        spelling("Good afternoon", "Labdien", ["Labdienā", "Labdienu", "Labdienī"], "Labdien is one word with no extra ending."),
+        spelling("Good evening", "Labvakar", ["Labvakars", "Labvakarā", "Labvakaru"], "Labvakar is one word and has no final s."),
+        spelling("Good night", "Arlabunakti", ["Arlabnakt", "Labū nakti", "Arlabunaktī"], "Keep -nakti- intact in this single word."),
+        spelling("Yes", "Jā", ["Ja", "Jâ", "Jāa"], "Jā needs a long ā; without the macron it means if."),
+        spelling("No", "Nē", ["Ne", "Nè", "Nēe"], "Nē uses a long ē, not plain e."),
+        spelling("One", "Viens", ["Vienš", "Vienss", "Vienns"], "Viens ends in -ns; it has neither š nor a doubled consonant."),
+        spelling("Two", "Divi", ["Divī", "Divis", "Divii"], "Divi ends in a short i, with no added s."),
+        spelling("Three", "Trīs", ["Tris", "Trīss", "Trīs!"], "Trīs has one long ī and a single final s."),
+        spelling("Four", "Četri", ["Cetri", "Četrī", "Četrii"], "Četri begins with č, written with a caron."),
+        spelling("Five", "Pieci", ["Piecī", "Piecis", "Piecii"], "Pieci has no diacritics and ends in -ci."),
+        spelling("Red", "Sarkans", ["Sarkāns", "Sarkanss", "Sarkanna"], "Sarkans has a short a and one final s."),
+        spelling("Blue", "Zils", ["Zīls", "Zilss", "Zilla"], "Zils has a short i and ends in one s."),
+        spelling("Green", "Zaļš", ["Zals", "Zaļšš", "Zaļē"], "Zaļš combines soft ļ with š; both marks matter."),
+        spelling("Mother", "Māte", ["Mate", "Mātē", "Mātes"], "Māte has a long ā, but its final e is short."),
+        spelling("Bread", "Maize", ["Maīze", "Meize", "Maizes"], "Maize has plain vowels and ends in -ze.")
     ],
     6: [
-        spelling("Apple", "Ābols", ["Abols", "Ābuls", "Ābola"]),
-        spelling("School", "Skola", ["Skōla", "Skolaa", "Skolu"]),
-        spelling("Book", "Grāmata", ["Gramata", "Gramāta", "Grāmatu"]),
-        spelling("Family", "Ģimene", ["Gimene", "Ģimenē", "Ģimenes"]),
-        spelling("Dog", "Suns", ["Sunš", "Sūns", "Suņa"]),
-        spelling("Cat", "Kaķis", ["Kakis", "Kaķīs", "Kaķa"]),
-        spelling("Bird", "Putns", ["Putņs", "Pūtns", "Putna"]),
-        spelling("Horse", "Zirgs", ["Zirgš", "Zīrgs", "Zirga"]),
-        spelling("Monday", "Pirmdiena", ["Pirmdienā", "Pirmdienu", "Pirmdienas"]),
-        spelling("Sunday", "Svētdiena", ["Svetdiena", "Svētdienā", "Svētdienu"]),
-        spelling("Today", "Šodien", ["Sodien", "Šodienā", "Šodienu"]),
-        spelling("Tomorrow", "Rīt", ["Rit", "Rīts", "Rītu"]),
-        spelling("Left", "Pa kreisi", ["Pa kreisī", "Pa kreiso", "Pa kreisajai"]),
-        spelling("Right", "Pa labi", ["Pa labī", "Pa labo", "Pa labajai"]),
-        spelling("Straight ahead", "Taisni uz priekšu", ["Taisni uz prieksu", "Taisni uz priekšū", "Taisni uzz priekšu"]),
-        spelling("Happy (masculine)", "Laimīgs", ["Laimes", "Laimigš", "Laimig"], "Select the correct Latvian form (masculine):"),
-        spelling("Sad (masculine)", "Skumjš", ["Skumjs", "Skūmjš", "Skumš"], "Select the correct Latvian form (masculine):"),
-        spelling("Angry (masculine)", "Dusmīgs", ["Dusmigs", "Dusmīgš", "Dusmīg"], "Select the correct Latvian form (masculine):")
+        spelling("Apple", "Ābols", ["Abols", "Ābuls", "Ābola"], "Ābols begins with long ā; keep the initial macron."),
+        spelling("School", "Skola", ["Skōla", "Skolaa", "Skolu"], "Skola uses a short o and one final a."),
+        spelling("Book", "Grāmata", ["Gramata", "Gramāta", "Grāmatu"], "Grāmata has a long ā after gr; the second a is short."),
+        spelling("Family", "Ģimene", ["Gimene", "Ģimenē", "Ģimenes"], "Ģimene begins with soft ģ and ends with short e."),
+        spelling("Dog", "Suns", ["Sunš", "Sūns", "Suņa"], "Suns has plain u and ends in -ns, not -ņš."),
+        spelling("Cat", "Kaķis", ["Kakis", "Kaķīs", "Kaķa"], "Kaķis uses soft ķ and a short final i."),
+        spelling("Bird", "Putns", ["Putņs", "Pūtns", "Putna"], "Putns has plain t+n; do not insert soft ņ."),
+        spelling("Horse", "Zirgs", ["Zirgš", "Zīrgs", "Zirga"], "Zirgs uses short i and ends in -gs."),
+        spelling("Monday", "Pirmdiena", ["Pirmdienā", "Pirmdienu", "Pirmdienas"], "Pirmdiena ends in short -a; keep the word form unchanged."),
+        spelling("Sunday", "Svētdiena", ["Svetdiena", "Svētdienā", "Svētdienu"], "Svētdiena begins with long ē; its ending is short -a."),
+        spelling("Today", "Šodien", ["Sodien", "Šodienā", "Šodienu"], "Šodien begins with š and ends in plain -n."),
+        spelling("Tomorrow", "Rīt", ["Rit", "Rīts", "Rītu"], "Rīt has long ī and no final s."),
+        spelling("Left", "Pa kreisi", ["Pa kreisī", "Pa kreiso", "Pa kreisajai"], "Pa kreisi is two words and ends in short i."),
+        spelling("Right", "Pa labi", ["Pa labī", "Pa labo", "Pa labajai"], "Pa labi is two words with short i at the end."),
+        spelling("Straight ahead", "Taisni uz priekšu", ["Taisni uz prieksu", "Taisni uz priekšū", "Taisni uzz priekšu"], "Priekšu needs š; the phrase is three separate words."),
+        spelling("Happy (masculine)", "Laimīgs", ["Laimes", "Laimigš", "Laimig"], "Laimīgs has long ī and soft ģ before the ending.", "Select the correct Latvian form (masculine):"),
+        spelling("Sad (masculine)", "Skumjš", ["Skumjs", "Skūmjš", "Skumš"], "Skumjš ends in š and has no long ū.", "Select the correct Latvian form (masculine):"),
+        spelling("Angry (masculine)", "Dusmīgs", ["Dusmigs", "Dusmīgš", "Dusmīg"], "Dusmīgs has long ī and soft ģ; its final s is plain.", "Select the correct Latvian form (masculine):")
     ],
     7: [
         fillBlank("I eat bread", "Es ___ maizi.", "ēdu", ["ēd", "ēdam", "ēdīšu"], "Ēdu is the first-person singular present form of ēst (to eat)."),
@@ -258,23 +261,23 @@ const tieredQuestions = {
         wordBank("We are at home.", ["Mēs", "esam", "mājās."], ["Viņi", "esmu", "māja."], "Mājās is the locative form meaning “at home.”")
     ],
     10: [
-        hardNumber("Twelve", "Divpadsmit", ["Divdesmit", "Divsimt", "Divipadesmit", "Divi padsmiti", "Divi simti"], "Select the correct Latvian spelling:"),
-        hardNumber("Twenty", "Divdesmit", ["Divpadsmit", "Divsimt", "Divi desmiti", "Divdesmits", "Divi simti"], "Select the correct Latvian spelling:"),
-        hardNumber("Thirty", "Trīsdesmit", ["Trīspadsmit", "Trīssimt", "Trīs desmiti", "Trīsdesmits", "Trīs simti"], "Select the correct Latvian spelling:"),
-        hardNumber("Fifty", "Piecdesmit", ["Piecpadsmit", "Piecsimt", "Pieci desmiti", "Piecdesmits", "Pieci simti"], "Select the correct Latvian spelling:"),
-        hardNumber("Seventy", "Septiņdesmit", ["Septiņpadsmit", "Septiņsimt", "Septiņi desmiti", "Septiņdesmits", "Septiņi simti"], "Select the correct Latvian spelling:"),
-        hardNumber("Ninety", "Deviņdesmit", ["Deviņpadsmit", "Deviņsimt", "Deviņi desmiti", "Deviņdesmits", "Deviņi simti"], "Select the correct Latvian spelling:"),
-        hardNumber("One hundred", "Simts", ["Sims", "Simtts", "Simst", "Simmts", "Simtz"], "Select the correct Latvian spelling:"),
-        hardNumber("Two hundred", "Divsimt", ["Divis simti", "Divdesmit", "Divpadsmit", "Divsimti", "Divi simts"], "Select the correct Latvian spelling:"),
-        hardNumber("Five hundred", "Piecsimt", ["Piecii simti", "Piecdesmit", "Piecpadsmit", "Piecsimti", "Pieci simts"], "Select the correct Latvian spelling:"),
-        hardNumber("One thousand", "Tūkstotis", ["Tūkstoši", "Tūkstoša", "Tūkstošu", "Tūkstošiem", "Tūkstotim"], "Select the correct Latvian spelling:"),
-        hardNumber("First (masculine)", "Pirmais", ["Pirmā", "Pirmie", "Pirmam", "Pirmajā", "Pirmo"]),
-        hardNumber("Second (masculine)", "Otrais", ["Otrā", "Otrie", "Otram", "Otrajā", "Otro"]),
-        hardNumber("Third (masculine)", "Trešais", ["Trešā", "Trešie", "Trešam", "Trešajā", "Trešo"]),
-        hardNumber("Fourth (masculine)", "Ceturtais", ["Ceturtā", "Ceturtie", "Ceturtam", "Ceturtajā", "Ceturto"]),
-        hardNumber("Fifth (masculine)", "Piektais", ["Piektā", "Piektie", "Piektam", "Piektajā", "Piekto"]),
-        hardNumber("Tenth (masculine)", "Desmitais", ["Desmitā", "Desmitie", "Desmitam", "Desmitajā", "Desmito"]),
-        hardNumber("Twelfth (masculine)", "Divpadsmitais", ["Divdesmitais", "Divsimtais", "Divpadsmitā", "Divpadsmitie", "Divpadsmitam"]),
-        hardNumber("Twentieth (masculine)", "Divdesmitais", ["Divpadsmitais", "Divsimtais", "Divdesmitā", "Divdesmitie", "Divdesmitam"])
+        hardNumber("Twelve", "Divpadsmit", ["Divdesmit", "Divsimt", "Divipadesmit", "Divi padsmiti", "Divi simti"], "-padsmit marks the teens; divpadsmit means twelve.", "Select the correct Latvian spelling:"),
+        hardNumber("Twenty", "Divdesmit", ["Divpadsmit", "Divsimt", "Divi desmiti", "Divdesmits", "Divi simti"], "-desmit marks tens; divdesmit means twenty.", "Select the correct Latvian spelling:"),
+        hardNumber("Thirty", "Trīsdesmit", ["Trīspadsmit", "Trīssimt", "Trīs desmiti", "Trīsdesmits", "Trīs simti"], "-desmit marks tens; trīsdesmit means thirty.", "Select the correct Latvian spelling:"),
+        hardNumber("Fifty", "Piecdesmit", ["Piecpadsmit", "Piecsimt", "Pieci desmiti", "Piecdesmits", "Pieci simti"], "-desmit makes tens; piecdesmit means fifty.", "Select the correct Latvian spelling:"),
+        hardNumber("Seventy", "Septiņdesmit", ["Septiņpadsmit", "Septiņsimt", "Septiņi desmiti", "Septiņdesmits", "Septiņi simti"], "-desmit marks tens; septiņdesmit means seventy.", "Select the correct Latvian spelling:"),
+        hardNumber("Ninety", "Deviņdesmit", ["Deviņpadsmit", "Deviņsimt", "Deviņi desmiti", "Deviņdesmits", "Deviņi simti"], "-desmit marks tens; deviņdesmit means ninety.", "Select the correct Latvian spelling:"),
+        hardNumber("One hundred", "Simts", ["Sims", "Simtts", "Simst", "Simmts", "Simtz"], "Simts is the standalone word for one hundred.", "Select the correct Latvian spelling:"),
+        hardNumber("Two hundred", "Divsimt", ["Divis simti", "Divdesmit", "Divpadsmit", "Divsimti", "Divi simts"], "-simt marks hundreds when joined to a numeral: divsimt.", "Select the correct Latvian spelling:"),
+        hardNumber("Five hundred", "Piecsimt", ["Piecii simti", "Piecdesmit", "Piecpadsmit", "Piecsimti", "Pieci simts"], "-simt marks hundreds; piecsimt means five hundred.", "Select the correct Latvian spelling:"),
+        hardNumber("One thousand", "Tūkstotis", ["Tūkstoši", "Tūkstoša", "Tūkstošu", "Tūkstošiem", "Tūkstotim"], "Tūkstotis is the singular form for one thousand.", "Select the correct Latvian spelling:"),
+        hardNumber("First (masculine)", "Pirmais", ["Pirmā", "Pirmie", "Pirmam", "Pirmajā", "Pirmo"], "-ais marks a masculine nominative ordinal: pirmais is first."),
+        hardNumber("Second (masculine)", "Otrais", ["Otrā", "Otrie", "Otram", "Otrajā", "Otro"], "The masculine ordinal for second ends in -ais: otrais."),
+        hardNumber("Third (masculine)", "Trešais", ["Trešā", "Trešie", "Trešam", "Trešajā", "Trešo"], "Trešais is the masculine ordinal for third and ends in -ais."),
+        hardNumber("Fourth (masculine)", "Ceturtais", ["Ceturtā", "Ceturtie", "Ceturtam", "Ceturtajā", "Ceturto"], "Ceturtais is the masculine ordinal for fourth."),
+        hardNumber("Fifth (masculine)", "Piektais", ["Piektā", "Piektie", "Piektam", "Piektajā", "Piekto"], "Piektais is the masculine ordinal for fifth."),
+        hardNumber("Tenth (masculine)", "Desmitais", ["Desmitā", "Desmitie", "Desmitam", "Desmitajā", "Desmito"], "Desmitais combines desmit (ten) with the masculine ending -ais."),
+        hardNumber("Twelfth (masculine)", "Divpadsmitais", ["Divdesmitais", "Divsimtais", "Divpadsmitā", "Divpadsmitie", "Divpadsmitam"], "Divpadsmit means twelve; -ais makes it the masculine ordinal."),
+        hardNumber("Twentieth (masculine)", "Divdesmitais", ["Divpadsmitais", "Divsimtais", "Divdesmitā", "Divdesmitie", "Divdesmitam"], "Divdesmit means twenty; -ais makes it the masculine ordinal.")
     ]
 };

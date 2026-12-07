@@ -70,21 +70,17 @@
 
 <!-- GAME SCREEN -->
 <div id="game-screen" class="container screen">
-    <div class="game-topbar">
-        <button id="menu-btn" class="menu-btn" data-testid="menu-button" type="button">← Menu</button>
-    </div>
     <div class="header-status">
-        <div class="header-left">
+        <div class="header-main">
+            <button id="menu-btn" class="menu-btn" data-testid="menu-button" type="button">← Menu</button>
             <div class="hearts" id="hearts-display" data-testid="hearts">❤️❤️❤️</div>
-        </div>
-        <div class="status-right">
             <div class="streak-counter" id="streak-display" data-testid="streak">🔥 Streak: 0</div>
             <button class="sound-toggle" id="sound-toggle" aria-label="Toggle sound">🔊</button>
-            <div class="streak-shop">
-                <div class="shop-label">Streak Shop</div>
-                <button class="shop-btn" id="shop-btn" data-testid="shop-gold" onclick="buyGoldHeart()" aria-label="Buy 💛 (Costs 3 🔥)">Buy <span class="shop-heart-icon">💛</span> (Costs 3 🔥)</button>
-                <button class="shop-btn black" id="black-shop-btn" data-testid="shop-black" onclick="buyBlackHeart()" aria-label="Buy 🖤 (Costs 2 ❤️)">Buy <span class="shop-heart-icon">🖤</span> (Costs 2 ❤️)</button>
-            </div>
+        </div>
+        <div class="streak-shop">
+            <div class="shop-label">Streak Shop</div>
+            <button class="shop-btn" id="shop-btn" data-testid="shop-gold" onclick="buyGoldHeart()" aria-label="Buy 💛 (3 🔥)">Buy <span class="shop-heart-icon">💛</span> (3🔥)</button>
+            <button class="shop-btn black" id="black-shop-btn" data-testid="shop-black" onclick="buyBlackHeart()" aria-label="Buy 🖤 (2 ❤️)">Buy <span class="shop-heart-icon">🖤</span> (2❤️)</button>
         </div>
     </div>
     <div id="tier-progress" class="tier-progress-label" data-testid="tier-progress">Tier 1: Basic Words • 1/18</div>
