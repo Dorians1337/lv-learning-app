@@ -337,7 +337,7 @@ function loadQuestion() {
     grammarTip.textContent = '';
     grammarTip.hidden = true;
     document.getElementById('check-action').textContent = 'CHECK';
-    document.getElementById('check-action').disabled = false;
+    document.getElementById('check-action').disabled = true;
     updateActionLabels();
     document.getElementById('hint-action').disabled = !canUseHint();
 
@@ -446,6 +446,8 @@ function renderWordBankTiles() {
     wordBankTokens
         .filter((word) => !selectedWordBankTokenIds.includes(word.id) && !removedWordBankTokenIds.includes(word.id))
         .forEach((word) => bank.appendChild(createTile(word, false)));
+
+    document.getElementById('check-action').disabled = !isAnswerChecked && selectedWordBankTokenIds.length === 0;
 }
 
 function selectOption(button, option) {
@@ -618,7 +620,7 @@ function checkAnswer() {
     document.getElementById('hint-action').disabled = true;
 
     if (q.type === 'word-bank') {
-        document.querySelectorAll('.word-bank-tile').forEach((button) => {
+        document.querySelectorAll('#word-bank-tray .word-bank-tile').forEach((button) => {
             button.disabled = true;
             button.classList.add(selectedAnswer === q.correct ? 'is-correct' : 'is-wrong');
         });
@@ -656,9 +658,7 @@ function checkAnswer() {
         }
 
         if (q.isHard) {
-            if (goldHearts < 3) {
-                goldHearts++;
-            }
+            goldHearts++;
             feedbackDiv.textContent = `✓ Correct solution! +${xpEarned} XP 💛 Gold heart earned!`;
         } else {
             feedbackDiv.textContent = `✓ Correct solution! +${xpEarned} XP`;
@@ -727,10 +727,8 @@ function checkAnswer() {
 }
 
 function buyGoldHeart() {
-    if (currentStreak < 3 || goldHearts >= 3) {
-        if (currentStreak < 3) {
-            showTemporaryFeedback('Not enough streak points!', 'wrong');
-        }
+    if (currentStreak < 3) {
+        showTemporaryFeedback('Not enough streak points!', 'wrong');
         return;
     }
 
@@ -756,13 +754,14 @@ function buyBlackHeart() {
 
 function updateStatusDisplay() {
     const redText = '❤️'.repeat(Math.max(redHearts, 0));
-    const goldText = '💛'.repeat(Math.max(goldHearts, 0));
+    const visibleGoldHearts = Math.max(goldHearts, 0);
+    const goldText = visibleGoldHearts > 5 ? `💛×${visibleGoldHearts}` : '💛'.repeat(visibleGoldHearts);
     const blackText = '🖤'.repeat(Math.max(blackHearts, 0));
     const whiteText = '🤍'.repeat(Math.max(whiteHearts, 0));
     document.getElementById('hearts-display').textContent = redText + goldText + blackText + whiteText;
     updateActionLabels();
     document.getElementById('hint-action').disabled = !canUseHint();
-    document.getElementById('shop-btn').disabled = currentStreak < 3 || goldHearts >= 3;
+    document.getElementById('shop-btn').disabled = currentStreak < 3;
     document.getElementById('black-shop-btn').disabled = currentStreak < 10 || blackHearts >= 3;
     document.getElementById('streak-display').textContent = `🔥 Streak: ${currentStreak}`;
     updateRunStatsDisplay();

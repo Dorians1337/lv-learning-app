@@ -72,6 +72,24 @@ test('game opens and exposes the Tier 1 Basic Words pool', async ({ page }) => {
   await expect(page.getByTestId('tier-progress')).toHaveText('Tier 1: Basic Words • 1/18');
 });
 
+test('CHECK stays disabled until an answer can be submitted or continued', async ({ page }) => {
+  await openGame(page);
+  const checkButton = page.getByTestId('check');
+
+  await expect(checkButton).toBeDisabled();
+  await page.locator('.option-btn').first().click();
+  await expect(checkButton).toHaveText('CONTINUE');
+  await expect(checkButton).toBeEnabled();
+
+  await openWordBankQuestion(page);
+  await expect(checkButton).toBeDisabled();
+  await page.locator('#word-bank-tiles').getByRole('button', { name: 'Add Es to sentence' }).click();
+  await expect(checkButton).toBeEnabled();
+
+  await page.getByTestId('word-bank-tray').getByRole('button', { name: 'Remove Es from sentence' }).click();
+  await expect(checkButton).toBeDisabled();
+});
+
 test('footer tracks tier progress, XP, streak bonus, and grammar tips', async ({ page }) => {
   await openGame(page);
   await expect(page.locator('.header-status').getByTestId('xp-display')).toHaveCount(0);
@@ -106,10 +124,13 @@ test('footer tracks tier progress, XP, streak bonus, and grammar tips', async ({
 
   await page.evaluate(() => {
     questions[currentQuestionIndex].isHard = true;
+    goldHearts = 3;
+    updateStatusDisplay();
   });
   await answerCurrentQuestionCorrectly(page);
   await expect(page.getByTestId('xp-display')).toHaveText('✨ XP: 60');
   await expect(page.getByTestId('best-streak')).toHaveText('🏆 Best: 3');
+  expect(await page.evaluate(() => goldHearts)).toBe(4);
 });
 
 test('player can build a streak and buy a yellow heart', async ({ page }) => {
@@ -125,6 +146,33 @@ test('player can build a streak and buy a yellow heart', async ({ page }) => {
 
   await expect(page.locator('#hearts-display')).toContainText('💛');
   await expect(page.locator('#streak-display')).toHaveText('🔥 Streak: 0');
+});
+
+test('player can buy more than three gold hearts and the display stays within 320px', async ({ page }) => {
+  const viewportWidth = 320;
+  await page.setViewportSize({ width: viewportWidth, height: 800 });
+  await openGame(page);
+
+  await page.evaluate(() => {
+    currentStreak = 18;
+    updateStatusDisplay();
+  });
+
+  for (let i = 0; i < 6; i++) {
+    await expect(page.locator('#shop-btn')).toBeEnabled();
+    await page.locator('#shop-btn').click();
+  }
+
+  expect(await page.evaluate(() => goldHearts)).toBe(6);
+  await expect(page.locator('#hearts-display')).toHaveText('❤️❤️❤️💛×6');
+  await expect(page.locator('#shop-btn')).toBeDisabled();
+
+  const headerBox = await page.locator('.header-status').boundingBox();
+  const heartsBox = await page.locator('#hearts-display').boundingBox();
+  expect(headerBox).not.toBeNull();
+  expect(heartsBox).not.toBeNull();
+  expect(heartsBox.x).toBeGreaterThanOrEqual(headerBox.x);
+  expect(heartsBox.x + heartsBox.width).toBeLessThanOrEqual(headerBox.x + headerBox.width);
 });
 
 test('yellow heart hint removes one wrong option', async ({ page }) => {
@@ -278,6 +326,8 @@ test('word-bank CHECK accepts a correctly assembled sentence', async ({ page }) 
   await expect(page.locator('#feedback')).toContainText('✓ Correct solution!');
   await expect(page.locator('#grammar-tip')).toBeVisible();
   await expect(page.locator('#word-bank-tray .word-bank-tile.is-correct')).toHaveCount(3);
+  await expect(page.locator('#word-bank-tiles .word-bank-tile')).toHaveCount(3);
+  await expect(page.locator('#word-bank-tiles .word-bank-tile.is-correct, #word-bank-tiles .word-bank-tile.is-wrong')).toHaveCount(0);
   await expect(page.getByTestId('check')).toHaveText('CONTINUE');
 });
 

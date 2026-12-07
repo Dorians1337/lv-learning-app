@@ -247,7 +247,11 @@ body::before {
     gap: 6px;
     align-items: center;
     flex-shrink: 0;
-    white-space: nowrap;
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 .streak-counter {
     color: var(--gold-soft);
