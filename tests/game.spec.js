@@ -23,8 +23,8 @@ async function answerCurrentQuestionCorrectly(page) {
 async function openWordBankQuestion(page, { redHearts = 3, goldHearts = 0 } = {}) {
   await openGame(page);
   await page.evaluate(({ red, gold }) => {
-    const wordBankQuestion = tieredQuestions[9].find((question) => question.type === 'word-bank');
-    currentTier = 9;
+    const wordBankQuestion = tieredQuestions[12].find((question) => question.type === 'word-bank');
+    currentTier = 12;
     window.currentTier = currentTier;
     questions = [wordBankQuestion];
     window.questions = questions;
@@ -337,11 +337,11 @@ test('number shortcuts select answers and show distinct correct and incorrect st
   await expect(page.locator('.option-btn.is-wrong')).toHaveCount(1);
 });
 
-test('Tier 9 advances to Tier 10 and completing Tier 10 shows victory', async ({ page }) => {
+test('Tier 11 advances to Tier 12 and completing Tier 12 shows victory', async ({ page }) => {
   await openGame(page);
 
   await page.evaluate(() => {
-    currentTier = 9;
+    currentTier = 11;
     window.currentTier = currentTier;
     questions = [{ prompt: 'Test prompt', target: 'Test', correct: 'Pareizi', options: ['Pareizi', 'Nepareizi'] }];
     window.questions = questions;
@@ -351,20 +351,23 @@ test('Tier 9 advances to Tier 10 and completing Tier 10 shows victory', async ({
 
   await answerCurrentQuestionCorrectly(page);
   await expect(page.locator('#level-modal')).toHaveClass(/visible/);
-  await expect(page.locator('#level-modal-title')).toHaveText('Tier 10: Numbers & Ordinals unlocked');
+  await expect(page.locator('#level-modal-title')).toHaveText('Tier 12: Sentence Builder unlocked');
   await page.keyboard.press('Enter');
   await expect(page.locator('#level-modal')).not.toHaveClass(/visible/);
-  await expect(page.getByTestId('tier-progress')).toHaveText('Tier 10: Numbers & Ordinals • 1/18');
-  await expect(page.locator('#target-word')).toHaveText('Twelve');
+  await expect(page.getByTestId('tier-progress')).toHaveText('Tier 12: Sentence Builder • 1/15');
+  await expect(page.locator('#target-word')).toHaveText('I drink water.');
+  await expect(page.locator('#word-bank')).toBeVisible();
 
   await page.evaluate(() => {
-    questions = [tieredQuestions[10][0]];
+    questions = [tieredQuestions[12][0]];
     window.questions = questions;
     currentQuestionIndex = 0;
     loadQuestion();
   });
 
-  await answerCurrentQuestionCorrectly(page);
+  await selectWordBankTokens(page, ['Es', 'dzeru', 'ūdeni.']);
+  await page.getByTestId('check').click();
+  await page.getByTestId('check').click();
 
   await expect(page.locator('#victory-screen')).toHaveClass(/active/);
   await expect(page.locator('#review-screen')).not.toHaveClass(/active/);
@@ -546,19 +549,19 @@ test('segmented progress records answers and lifetime XP advances the Latvian ra
   await expect(page.getByTestId('intro-rank')).toHaveText('Rank: Ceļotājs • Lifetime XP: 250');
 });
 
-test('Tier 3 quick start answers a Latvian phrase and shows its usage tip', async ({ page }) => {
+test('Tier 6 quick start answers a Latvian phrase and shows its usage tip', async ({ page }) => {
   await page.goto('/?testMode=true');
   await expect(page).toHaveTitle('Integrācijas Ceļš');
   await expect(page.locator('.intro-title')).toHaveText('Integrācijas Ceļš');
   await expect(page.locator('.intro-subtitle')).toHaveText('The Road to Becoming Latvian');
   await expect(page.getByTestId('tier-option').nth(0)).toHaveAttribute('aria-pressed', 'true');
 
-  const tierThreeOption = page.getByTestId('tier-option').nth(2);
-  await tierThreeOption.click();
-  await expect(tierThreeOption).toHaveAttribute('aria-pressed', 'true');
+  const tierSixOption = page.getByTestId('tier-option').nth(5);
+  await tierSixOption.click();
+  await expect(tierSixOption).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'DESCEND' }).click();
 
-  await expect(page.getByTestId('tier-progress')).toHaveText('Tier 3: Survival Phrases • 1/15');
+  await expect(page.getByTestId('tier-progress')).toHaveText('Tier 6: Survival Phrases • 1/15');
   await expect(page.locator('#game-prompt')).toHaveText('What does this Latvian phrase mean?');
   await expect(page.locator('#target-word')).toHaveText('Es nesaprotu');
 
@@ -575,8 +578,90 @@ test('Tier 3 quick start answers a Latvian phrase and shows its usage tip', asyn
   await expect(page.locator('#grammar-tip')).toContainText('when you have not understood something');
 });
 
+test('Tier 3 tests both number genders and awards a gold heart for a correct answer', async ({ page }) => {
+  await page.goto('/?testMode=true');
+  await page.locator('[data-tier="3"]').click();
+  await page.getByRole('button', { name: 'DESCEND' }).click();
+
+  const tierQuestions = await page.evaluate(() => questions.map((question) => ({
+    target: question.target,
+    isHard: question.isHard,
+    optionCount: question.options.length
+  })));
+  expect(tierQuestions).toHaveLength(18);
+  expect(tierQuestions.every((question) => question.isHard && question.optionCount === 6)).toBeTruthy();
+  expect(tierQuestions.some((question) => question.target.includes('(masculine)'))).toBeTruthy();
+  expect(tierQuestions.some((question) => question.target.includes('(feminine)'))).toBeTruthy();
+
+  await page.evaluate(() => {
+    const feminineQuestion = tieredQuestions[3].find((question) => question.target === 'First (feminine)');
+    questions = [feminineQuestion];
+    window.questions = questions;
+    currentQuestionIndex = 0;
+    goldHearts = 0;
+    loadQuestion();
+  });
+  await answerCurrentQuestionCorrectly(page);
+
+  await expect(page.locator('#feedback')).toContainText('Gold heart earned!');
+  await expect(page.getByTestId('heart-row-gold')).toHaveText('💛');
+});
+
+test('Tier 5 resets choice and word-bank controls when question types change', async ({ page }) => {
+  await page.goto('/?testMode=true');
+  await page.locator('[data-tier="5"]').click();
+  await page.getByRole('button', { name: 'DESCEND' }).click();
+  await page.evaluate(() => {
+    questions = [
+      tieredQuestions[5][0],
+      tieredQuestions[5].find((question) => question.type === 'word-bank'),
+      tieredQuestions[5].find((question) => question.target === 'Pagaidi')
+    ];
+    window.questions = questions;
+    currentTier = 5;
+    window.currentTier = currentTier;
+    currentQuestionIndex = 0;
+    loadQuestion();
+  });
+
+  await expect(page.locator('#word-bank')).toBeHidden();
+  await expect(page.getByTestId('options').getByTestId('option')).toHaveCount(4);
+  await expect(page.getByTestId('check')).toBeDisabled();
+  await answerCurrentQuestionCorrectly(page);
+
+  await expect(page.locator('#word-bank')).toBeVisible();
+  await expect(page.getByTestId('options')).toBeHidden();
+  await expect(page.getByTestId('options').getByTestId('option')).toHaveCount(0);
+  await expect(page.getByTestId('word-bank-tray')).toBeEmpty();
+  await expect(page.getByTestId('check')).toBeDisabled();
+  await selectWordBankTokens(page, ['Nāc', 'šurp.']);
+  await expect(page.getByTestId('check')).toBeEnabled();
+  await page.getByTestId('check').click();
+  await expect(page.locator('#feedback')).toContainText('Correct solution!');
+  await page.getByTestId('check').click();
+
+  await expect(page.locator('#word-bank')).toBeHidden();
+  await expect(page.locator('#word-bank-tray')).toBeEmpty();
+  await expect(page.locator('#word-bank-tiles')).toBeEmpty();
+  await expect(page.getByTestId('options')).toBeVisible();
+  await expect(page.getByTestId('options').getByTestId('option')).toHaveCount(4);
+  await expect(page.getByTestId('check')).toBeDisabled();
+});
+
 test('intro title and Heart Shop stay within the viewport on narrow screens', async ({ page }) => {
   const viewportWidth = 320;
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/?testMode=true');
+  const desktopTierOptions = page.getByTestId('tier-option');
+  await expect(desktopTierOptions).toHaveCount(12);
+  for (const option of await desktopTierOptions.all()) {
+    const box = await option.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(1280);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1280);
+
   await page.setViewportSize({ width: viewportWidth, height: 800 });
   await page.goto('/?testMode=true');
 
@@ -592,13 +677,14 @@ test('intro title and Heart Shop stay within the viewport on narrow screens', as
   expect(titleWidths.text).toBeLessThanOrEqual(titleWidths.content);
 
   const tierOptions = page.getByTestId('tier-option');
-  await expect(tierOptions).toHaveCount(10);
+  await expect(tierOptions).toHaveCount(12);
   for (const option of await tierOptions.all()) {
     const box = await option.boundingBox();
     expect(box).not.toBeNull();
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(viewportWidth);
   }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewportWidth);
   const tierDescription = page.getByTestId('tier-description');
   const descriptionBox = await tierDescription.boundingBox();
   expect(descriptionBox).not.toBeNull();
@@ -610,7 +696,7 @@ test('intro title and Heart Shop stay within the viewport on narrow screens', as
   expect(instructionsButtonBox.x).toBeGreaterThanOrEqual(0);
   expect(instructionsButtonBox.x + instructionsButtonBox.width).toBeLessThanOrEqual(viewportWidth);
 
-  await tierOptions.nth(9).click();
+  await tierOptions.nth(2).click();
   await page.getByRole('button', { name: 'DESCEND' }).click();
   const shop = page.locator('.streak-shop');
   const header = page.locator('.header-status');
@@ -626,7 +712,7 @@ test('intro title and Heart Shop stay within the viewport on narrow screens', as
   expect(menuBox.x + menuBox.width).toBeLessThanOrEqual(viewportWidth);
   expect(menuBox.y).toBeGreaterThanOrEqual(headerBox.y);
   expect(menuBox.y + menuBox.height).toBeLessThanOrEqual(headerBox.y + headerBox.height);
-  await expect(page.getByTestId('tier-progress')).toHaveText('Tier 10: Numbers & Ordinals • 1/18');
+  await expect(page.getByTestId('tier-progress')).toHaveText('Tier 3: Numbers & Ordinals • 1/18');
 
   const shopButtons = await shop.locator('.shop-btn').all();
   let shopButtonRowY;
@@ -695,21 +781,21 @@ test('tier picker descriptions update and launch the selected tier', async ({ pa
   const description = page.getByTestId('tier-description');
   await expect(description).toContainText('Tier 1: Basic Words • 18 questions');
 
-  await page.locator('[data-tier="4"]').click();
-  await expect(description).toContainText('Tier 4: Life in Latvia • 15 questions');
+  await page.locator('[data-tier="7"]').click();
+  await expect(description).toContainText('Tier 7: Life in Latvia • 15 questions');
   await expect(description).toContainText('healthcare');
 
-  await page.locator('[data-tier="9"]').click();
-  await expect(description).toContainText('Tier 9: Sentence Builder • 15 questions');
+  await page.locator('[data-tier="12"]').click();
+  await expect(description).toContainText('Tier 12: Sentence Builder • 15 questions');
   await expect(description).toContainText('word tiles');
   await page.getByRole('button', { name: 'DESCEND' }).click();
 
-  await expect(page.getByTestId('tier-progress')).toHaveText('Tier 9: Sentence Builder • 1/15');
+  await expect(page.getByTestId('tier-progress')).toHaveText('Tier 12: Sentence Builder • 1/15');
   await expect(page.locator('#target-word')).toHaveText('I drink water.');
   await expect(page.locator('#word-bank')).toBeVisible();
 });
 
-test('all ten tier pools have learning tips and valid unique answers and options', async ({ page }) => {
+test('all twelve tier pools have learning tips and valid unique answers and options', async ({ page }) => {
   await page.goto('/?testMode=true');
   const tiers = await page.evaluate(() => Object.entries(tieredQuestions).map(([number, questions]) => ({
     number: Number(number),
@@ -733,13 +819,52 @@ test('all ten tier pools have learning tips and valid unique answers and options
     })
   })));
 
-  expect(tiers.map((tier) => tier.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-  expect(tiers.map((tier) => tier.count)).toEqual([18, 18, 15, 15, 18, 18, 16, 16, 15, 18]);
-  expect(tiers.every((tier) => tier.uniqueAnswers && tier.validQuestions)).toBeTruthy();
-  expect(await page.evaluate(() => Object.keys(tierMetadata).length)).toBe(10);
+  expect(tiers.map((tier) => tier.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+  expect(tiers.map((tier) => tier.count)).toEqual([18, 18, 18, 18, 18, 15, 15, 18, 18, 16, 16, 15]);
+  expect(tiers.filter((tier) => !tier.uniqueAnswers || !tier.validQuestions)).toEqual([]);
+  expect(await page.evaluate(() => Object.keys(tierMetadata).length)).toBe(12);
+
+  const genderedNumberQuestions = await page.evaluate(() => tieredQuestions[3]
+    .filter((question) => question.target.includes('(masculine)') || question.target.includes('(feminine)'))
+    .map((question) => ({ target: question.target, correct: question.correct, options: question.options })));
+  const traps = {
+    'One (feminine)': 'Viens',
+    'Two (feminine)': 'Divi',
+    'Four (feminine)': 'Četri',
+    'First (masculine)': 'Pirmā',
+    'First (feminine)': 'Pirmais',
+    'Second (feminine)': 'Otrais',
+    'Third (masculine)': 'Trešā',
+    'Third (feminine)': 'Trešais',
+    'Fifth (feminine)': 'Piektais',
+    'Tenth (feminine)': 'Desmitais'
+  };
+  for (const [target, oppositeGenderForm] of Object.entries(traps)) {
+    const question = genderedNumberQuestions.find((candidate) => candidate.target === target);
+    expect(question).toBeDefined();
+    expect(question.options).toContain(oppositeGenderForm);
+  }
+
+  for (let tier = 1; tier <= 12; tier++) {
+    await page.goto('/?testMode=true');
+    await page.locator(`[data-tier="${tier}"]`).click();
+    await page.getByRole('button', { name: 'DESCEND' }).click();
+    await expect(page.getByTestId('tier-progress')).toContainText(`Tier ${tier}:`);
+
+    const isWordBankQuestion = await page.evaluate(() => questions[0].type === 'word-bank');
+    if (isWordBankQuestion) {
+      await expect(page.locator('#word-bank')).toBeVisible();
+      await expect(page.getByTestId('options')).toBeHidden();
+    } else {
+      await expect(page.locator('#word-bank')).toBeHidden();
+      await expect(page.getByTestId('options').getByTestId('option')).toHaveCount(
+        tier === 3 ? 6 : 4
+      );
+    }
+  }
 });
 
-test('menu, answer action, and Tier 9 tips stay inside laptop and mobile viewports', async ({ page }) => {
+test('menu, answer action, and Tier 12 tips stay inside laptop and mobile viewports', async ({ page }) => {
   for (const viewport of [{ width: 1280, height: 720 }, { width: 375, height: 812 }]) {
     await page.setViewportSize(viewport);
     await openGame(page);
@@ -763,7 +888,7 @@ test('menu, answer action, and Tier 9 tips stay inside laptop and mobile viewpor
     expect(continueBox.y + continueBox.height).toBeLessThanOrEqual(viewport.height);
 
     await page.goto('/?testMode=true');
-    await page.getByTestId('tier-option').nth(8).click();
+    await page.getByTestId('tier-option').nth(11).click();
     await page.getByRole('button', { name: 'DESCEND' }).click();
     const wrongTokens = await page.evaluate(() => {
       const question = questions[currentQuestionIndex];

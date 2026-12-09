@@ -8,36 +8,44 @@ const tierMetadata = {
         description: "Learn common words for animals, weather, transport, food, and familiar professions."
     },
     3: {
+        title: "Numbers & Ordinals",
+        description: "Read each prompt carefully and choose the matching Latvian number or gendered ordinal."
+    },
+    4: {
+        title: "Days & Time",
+        description: "Learn the days of the week and useful words for dates and relative time."
+    },
+    5: {
+        title: "Home & Family",
+        description: "Practice casual words and phrases you can use with family at home."
+    },
+    6: {
         title: "Survival Phrases",
         description: "Practice useful phrases for clarification, shopping, and polite everyday interactions."
     },
-    4: {
+    7: {
         title: "Life in Latvia",
         description: "Understand language for travel, healthcare, directions, and civic services."
     },
-    5: {
+    8: {
         title: "Spelling Traps I",
         description: "Build spelling confidence with core greetings, numbers, colors, family, and food."
     },
-    6: {
+    9: {
         title: "Spelling Traps II",
         description: "Practice accurate spelling for daily vocabulary, directions, and feelings."
     },
-    7: {
+    10: {
         title: "Core Verbs & Cases",
         description: "Use common present-tense verbs and core locative, genitive, and accusative forms."
     },
-    8: {
+    11: {
         title: "Adjectives & Grammar",
         description: "Practice adjective agreement, plurals, prepositions, and practical sentence grammar."
     },
-    9: {
+    12: {
         title: "Sentence Builder",
         description: "Arrange Latvian word tiles into useful, grammatically accurate everyday sentences."
-    },
-    10: {
-        title: "Numbers & Ordinals",
-        description: "Master number words and masculine ordinal forms in challenging six-choice questions."
     }
 };
 
@@ -92,7 +100,7 @@ const hardNumber = (target, correct, distractors, tip, prompt = "Select the corr
     tip
 });
 
-const tieredQuestions = {
+const legacyTieredQuestions = {
     1: [
         lvToEn("Sveiki", "Hello", ["Goodbye", "Good morning", "Good afternoon"], "Sveiki is a friendly greeting that works any time of day."),
         lvToEn("Paldies", "Thank you", ["Please", "Sorry", "Goodbye"], "Paldies is the everyday word for thanking someone."),
@@ -259,25 +267,79 @@ const tieredQuestions = {
         wordBank("I need a receipt.", ["Man", "vajag", "čeku."], ["Es", "vajadzētu", "čeks."], "Man vajag means “I need”; čeku is the direct object."),
         wordBank("The cat drinks milk.", ["Kaķis", "dzer", "pienu."], ["Kaķi", "dzeru", "piens."], "Dzer is third-person singular; pienu is the direct object form of piens."),
         wordBank("We are at home.", ["Mēs", "esam", "mājās."], ["Viņi", "esmu", "māja."], "Mājās is the locative form meaning “at home.”")
-    ],
-    10: [
-        hardNumber("Twelve", "Divpadsmit", ["Divdesmit", "Divsimt", "Divipadesmit", "Divi padsmiti", "Divi simti"], "-padsmit marks the teens; divpadsmit means twelve.", "Select the correct Latvian spelling:"),
-        hardNumber("Twenty", "Divdesmit", ["Divpadsmit", "Divsimt", "Divi desmiti", "Divdesmits", "Divi simti"], "-desmit marks tens; divdesmit means twenty.", "Select the correct Latvian spelling:"),
-        hardNumber("Thirty", "Trīsdesmit", ["Trīspadsmit", "Trīssimt", "Trīs desmiti", "Trīsdesmits", "Trīs simti"], "-desmit marks tens; trīsdesmit means thirty.", "Select the correct Latvian spelling:"),
-        hardNumber("Fifty", "Piecdesmit", ["Piecpadsmit", "Piecsimt", "Pieci desmiti", "Piecdesmits", "Pieci simti"], "-desmit makes tens; piecdesmit means fifty.", "Select the correct Latvian spelling:"),
-        hardNumber("Seventy", "Septiņdesmit", ["Septiņpadsmit", "Septiņsimt", "Septiņi desmiti", "Septiņdesmits", "Septiņi simti"], "-desmit marks tens; septiņdesmit means seventy.", "Select the correct Latvian spelling:"),
-        hardNumber("Ninety", "Deviņdesmit", ["Deviņpadsmit", "Deviņsimt", "Deviņi desmiti", "Deviņdesmits", "Deviņi simti"], "-desmit marks tens; deviņdesmit means ninety.", "Select the correct Latvian spelling:"),
-        hardNumber("One hundred", "Simts", ["Sims", "Simtts", "Simst", "Simmts", "Simtz"], "Simts is the standalone word for one hundred.", "Select the correct Latvian spelling:"),
-        hardNumber("Two hundred", "Divsimt", ["Divis simti", "Divdesmit", "Divpadsmit", "Divsimti", "Divi simts"], "-simt marks hundreds when joined to a numeral: divsimt.", "Select the correct Latvian spelling:"),
-        hardNumber("Five hundred", "Piecsimt", ["Piecii simti", "Piecdesmit", "Piecpadsmit", "Piecsimti", "Pieci simts"], "-simt marks hundreds; piecsimt means five hundred.", "Select the correct Latvian spelling:"),
-        hardNumber("One thousand", "Tūkstotis", ["Tūkstoši", "Tūkstoša", "Tūkstošu", "Tūkstošiem", "Tūkstotim"], "Tūkstotis is the singular form for one thousand.", "Select the correct Latvian spelling:"),
-        hardNumber("First (masculine)", "Pirmais", ["Pirmā", "Pirmie", "Pirmam", "Pirmajā", "Pirmo"], "-ais marks a masculine nominative ordinal: pirmais is first."),
-        hardNumber("Second (masculine)", "Otrais", ["Otrā", "Otrie", "Otram", "Otrajā", "Otro"], "The masculine ordinal for second ends in -ais: otrais."),
-        hardNumber("Third (masculine)", "Trešais", ["Trešā", "Trešie", "Trešam", "Trešajā", "Trešo"], "Trešais is the masculine ordinal for third and ends in -ais."),
-        hardNumber("Fourth (masculine)", "Ceturtais", ["Ceturtā", "Ceturtie", "Ceturtam", "Ceturtajā", "Ceturto"], "Ceturtais is the masculine ordinal for fourth."),
-        hardNumber("Fifth (masculine)", "Piektais", ["Piektā", "Piektie", "Piektam", "Piektajā", "Piekto"], "Piektais is the masculine ordinal for fifth."),
-        hardNumber("Tenth (masculine)", "Desmitais", ["Desmitā", "Desmitie", "Desmitam", "Desmitajā", "Desmito"], "Desmitais combines desmit (ten) with the masculine ending -ais."),
-        hardNumber("Twelfth (masculine)", "Divpadsmitais", ["Divdesmitais", "Divsimtais", "Divpadsmitā", "Divpadsmitie", "Divpadsmitam"], "Divpadsmit means twelve; -ais makes it the masculine ordinal."),
-        hardNumber("Twentieth (masculine)", "Divdesmitais", ["Divpadsmitais", "Divsimtais", "Divdesmitā", "Divdesmitie", "Divdesmitam"], "Divdesmit means twenty; -ais makes it the masculine ordinal.")
     ]
+};
+
+const numberGenderTip = "Masculine -s/-i/-ais; feminine -a/-as/-ā.";
+
+const tieredQuestions = {
+    1: legacyTieredQuestions[1],
+    2: legacyTieredQuestions[2],
+    3: [
+        hardNumber("Twelve", "Divpadsmit", ["Divdesmit", "Divsimt", "Divpadsmitais", "Divpadsmitā", "Trīspadsmit"], `-padsmit marks the teens. ${numberGenderTip}`, "Select the correct Latvian spelling:"),
+        hardNumber("Twenty", "Divdesmit", ["Divpadsmit", "Trīsdesmit", "Divdesmitais", "Divdesmitā", "Piecdesmit"], `-desmit marks tens. ${numberGenderTip}`, "Select the correct Latvian spelling:"),
+        hardNumber("Thirty", "Trīsdesmit", ["Trīspadsmit", "Divdesmit", "Trīsdesmitais", "Trīsdesmitā", "Piecdesmit"], `-desmit marks tens; trīs is three. ${numberGenderTip}`, "Select the correct Latvian spelling:"),
+        hardNumber("Fifty", "Piecdesmit", ["Piecpadsmit", "Septiņdesmit", "Piektais", "Piektā", "Piecsimt"], `-desmit marks tens; pieci is five. ${numberGenderTip}`, "Select the correct Latvian spelling:"),
+        hardNumber("Seventy", "Septiņdesmit", ["Septiņpadsmit", "Piecdesmit", "Septītais", "Septītā", "Deviņdesmit"], `-desmit marks tens; septiņi is seven. ${numberGenderTip}`, "Select the correct Latvian spelling:"),
+        hardNumber("One hundred", "Simts", ["Simti", "Simta", "Simt", "Simtais", "Simtā"], `Simts means one hundred. ${numberGenderTip}`, "Select the correct Latvian spelling:"),
+        hardNumber("Two hundred", "Divsimt", ["Divdesmit", "Trīssimt", "Divsimti", "Divsimtais", "Divsimtā"], `-simt marks joined hundreds. ${numberGenderTip}`, "Select the correct Latvian spelling:"),
+        hardNumber("One thousand", "Tūkstotis", ["Tūkstoši", "Tūkstoša", "Tūkstošu", "Tūkstošiem", "Tūkstotim"], `Tūkstotis is the singular for one thousand. ${numberGenderTip}`, "Select the correct Latvian spelling:"),
+        hardNumber("One (feminine)", "Viena", ["Viens", "Divi", "Divas", "Četras", "Pirmā"], `Viena is feminine; compare masculine viens. ${numberGenderTip}`),
+        hardNumber("Two (feminine)", "Divas", ["Divi", "Viens", "Viena", "Četras", "Otrā"], `Divas is feminine; compare masculine divi. ${numberGenderTip}`),
+        hardNumber("Four (feminine)", "Četras", ["Četri", "Trīs", "Divas", "Ceturtais", "Ceturtā"], `Četras is feminine; compare masculine četri. ${numberGenderTip}`),
+        hardNumber("First (masculine)", "Pirmais", ["Pirmā", "Pirmie", "Pirmam", "Pirmajā", "Pirmo"], `Pirmais is masculine; feminine first is pirmā. ${numberGenderTip}`),
+        hardNumber("First (feminine)", "Pirmā", ["Pirmais", "Pirmie", "Pirmam", "Pirmajā", "Pirmo"], `Pirmā is feminine; compare masculine pirmais. ${numberGenderTip}`),
+        hardNumber("Second (feminine)", "Otrā", ["Otrais", "Otrie", "Otram", "Otrajā", "Otro"], `Otrā is feminine; compare masculine otrais. ${numberGenderTip}`),
+        hardNumber("Third (masculine)", "Trešais", ["Trešā", "Trešie", "Trešam", "Trešajā", "Trešo"], `Trešais is masculine; feminine third is trešā. ${numberGenderTip}`),
+        hardNumber("Third (feminine)", "Trešā", ["Trešais", "Trešie", "Trešam", "Trešajā", "Trešo"], `Trešā is feminine; compare masculine trešais. ${numberGenderTip}`),
+        hardNumber("Fifth (feminine)", "Piektā", ["Piektais", "Piektie", "Piektam", "Piektajā", "Piekto"], `Piektā is feminine; compare masculine piektais. ${numberGenderTip}`),
+        hardNumber("Tenth (feminine)", "Desmitā", ["Desmitais", "Desmitie", "Desmitam", "Desmitajā", "Desmito"], `Desmitā is feminine; compare masculine desmitais. ${numberGenderTip}`)
+    ],
+    4: [
+        lvToEn("Pirmdiena", "Monday", ["Tuesday", "Wednesday", "Sunday"], "Pirmdiena is Monday; the weekday ends in -diena."),
+        lvToEn("Otrdiena", "Tuesday", ["Monday", "Thursday", "Friday"], "Otrdiena is Tuesday; remember the long ī."),
+        lvToEn("Trešdiena", "Wednesday", ["Tuesday", "Thursday", "Saturday"], "Trešdiena is Wednesday; š marks the Latvian sh sound."),
+        lvToEn("Ceturtdiena", "Thursday", ["Tuesday", "Wednesday", "Friday"], "Ceturtdiena is Thursday; it begins with cetur- (four)."),
+        lvToEn("Piektdiena", "Friday", ["Monday", "Thursday", "Saturday"], "Piektdiena is Friday; piekt- is related to five."),
+        lvToEn("Sestdiena", "Saturday", ["Wednesday", "Friday", "Sunday"], "Sestdiena is Saturday; keep the consonant cluster st."),
+        lvToEn("Svētdiena", "Sunday", ["Monday", "Thursday", "Saturday"], "Svētdiena is Sunday; it begins with long ē."),
+        lvToEn("Diena", "Day", ["Week", "Month", "Night"], "Diena means day; nedēļa is a week."),
+        lvToEn("Nedēļa", "Week", ["Day", "Month", "Year"], "Nedēļa means week and has a long ē."),
+        lvToEn("Mēnesis", "Month", ["Week", "Day", "Year"], "Mēnesis is the noun for a month; note its ending -is."),
+        lvToEn("Vakar", "Yesterday", ["Today", "Tomorrow", "Last week"], "Vakar means yesterday; today is šodien."),
+        lvToEn("Aizvakar", "Day before yesterday", ["Yesterday", "Tomorrow", "Day after tomorrow"], "Aiz- points back: aizvakar is the day before yesterday."),
+        lvToEn("Rītdien", "Tomorrow", ["Yesterday", "Today", "Day after tomorrow"], "Rītdien means tomorrow; rīt is the shorter everyday form."),
+        lvToEn("Parīt", "Day after tomorrow", ["Yesterday", "Tomorrow", "Next week"], "Pa- extends rīt by one day: parīt is the day after tomorrow."),
+        lvToEn("Nākamnedēļ", "Next week", ["Last week", "This week", "Next month"], "Nākam- means next; nākamnedēļ is written as one word."),
+        lvToEn("Pagājušonedēļ", "Last week", ["Next week", "This week", "Last month"], "Pagājušo- points to the past; pagājušonedēļ means last week."),
+        lvToEn("Nākammēnes", "Next month", ["Last month", "This month", "Next week"], "Nākam- means next; nākammēnes has one final s."),
+        lvToEn("Pagājušomēnes", "Last month", ["Next month", "This month", "Last week"], "Pagājušo- means last; pagājušomēnes has one final s.")
+    ],
+    5: [
+        lvToEn("Atnāc", "Come over", ["Wait a moment", "Be careful", "Rest"], "Atnāc is an informal singular invitation to come over."),
+        lvToEn("Pagaidi", "Wait", ["Come here", "Hurry up", "Don't worry"], "Pagaidi is an informal request to wait a moment."),
+        lvToEn("Uzmanīgi!", "Careful!", ["Right away!", "Come over!", "Rest!"], "Uzmanīgi! is a quick warning to be careful."),
+        lvToEn("Steidzies!", "Hurry up!", ["Wait!", "Don't worry!", "Come here!"], "Steidzies! is an informal command meaning hurry up."),
+        lvToEn("Atpūties / Neuztraucies", "Rest / Don't worry", ["Hurry up / be careful", "Wait / come here", "Eat / drink"], "Atpūties and neuztraucies mean rest and don't worry."),
+        lvToEn("Tūlīt", "Right away / in a moment", ["Yesterday", "Next week", "Slowly"], "Tūlīt means right away or in just a moment."),
+        lvToEn("Mīļā", "Dear / darling (feminine)", ["Friend (masculine)", "Mother", "Sister"], "Mīļā addresses a woman affectionately; its ending -ā is feminine."),
+        lvToEn("Izsalcis (masculine) / Nogurusi (feminine)", "Hungry (masculine) / Tired (feminine)", ["Thirsty / sleepy", "Hungry (feminine) / tired (masculine)", "Cold / warm"], "Izsalcis is masculine; nogurusi is feminine. Match each ending to the person."),
+        wordBank("Come here.", ["Nāc", "šurp."], ["Ej", "turp.", "prom."], "Šurp means toward the speaker; nāc is the informal come command."),
+        wordBank("Where are you?", ["Kur", "tu", "esi?"], ["Kas", "viņš", "ir?"], "Kur asks where; tu esi means you are."),
+        wordBank("I am cold.", ["Man", "salst."], ["Es", "karsts.", "sāp."], "Latvian says man salst, literally “it is cold to me.”"),
+        wordBank("What happened?", ["Kas", "notika?"], ["Kur", "notiek?", "bija?"], "Kas notika? asks what happened; notika is past tense."),
+        wordBank("Everything is fine.", ["Viss", "kārtībā."], ["Visi", "slikti.", "nav"], "Viss kārtībā is a common way to say everything is fine."),
+        wordBank("Turn off the light.", ["Izslēdz", "gaismu."], ["Ieslēdz", "gaisma.", "durvis."], "Izslēdz means switch off; gaismu is the object form of light."),
+        wordBank("I'm coming right now.", ["Es", "tūlīt", "nāku."], ["Tu", "vēlāk", "nāk."], "Es nāku means I am coming; tūlīt means right now."),
+        wordBank("Do you want to eat?", ["Vai", "tu", "gribi", "ēst?"], ["gribu", "dzert?", "viņa"], "Vai introduces a yes-or-no question; gribi is “you want.”"),
+        wordBank("Pass me that, please.", ["Padod", "man,", "lūdzu."], ["Paņem", "tev,", "paldies."], "Padod man is an informal request to pass something to me."),
+        wordBank("See you at home.", ["Tiekamies", "mājās."], ["Tiešām", "māja.", "darbā."], "Tiekamies means see you; mājās means at home.")
+    ],
+    6: legacyTieredQuestions[3],
+    7: legacyTieredQuestions[4],
+    8: legacyTieredQuestions[5],
+    9: legacyTieredQuestions[6],
+    10: legacyTieredQuestions[7],
+    11: legacyTieredQuestions[8],
+    12: legacyTieredQuestions[9]
 };

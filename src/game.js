@@ -364,13 +364,20 @@ function loadQuestion() {
 
     const optionsDiv = document.getElementById('options');
     const wordBank = document.getElementById('word-bank');
+    const isWordBankQuestion = q.type === 'word-bank';
     optionsDiv.innerHTML = '';
-    optionsDiv.hidden = q.type === 'word-bank';
-    wordBank.hidden = q.type !== 'word-bank';
+    optionsDiv.classList.remove('hard-grid');
+    optionsDiv.hidden = isWordBankQuestion;
+    wordBank.hidden = !isWordBankQuestion;
 
-    if (q.type === 'word-bank') {
+    if (isWordBankQuestion) {
         initializeWordBank(q);
     } else {
+        wordBankTokens = [];
+        selectedWordBankTokenIds = [];
+        removedWordBankTokenIds = [];
+        document.getElementById('word-bank-tray').replaceChildren();
+        document.getElementById('word-bank-tiles').replaceChildren();
         const displayOptions = testMode ? [...q.options] : shuffleArray(q.options);
         optionsDiv.classList.toggle('hard-grid', displayOptions.length >= 6);
 
